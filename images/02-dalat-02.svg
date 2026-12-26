@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#0E1115"/>
+  <radialGradient id="g02b" cx="50%" cy="50%" r="60%">
+    <stop offset="0%" stop-color="#1E1914"/>
+    <stop offset="100%" stop-color="#0B0D10"/>
+  </radialGradient>
+  <rect width="1200" height="900" fill="url(#g02b)"/>
+  <text x="56" y="64" fill="#6B7280" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" letter-spacing="2.4">02 / PACKAGING SYSTEM</text>
+  <text x="1144" y="64" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="end" letter-spacing="2">BRAND FAMILY</text>
+
+  <!-- Flatlay sleeve -->
+  <g transform="translate(130, 210) rotate(-6)">
+    <rect width="340" height="460" rx="14" fill="#17241E" stroke="#2F4A3D" stroke-width="1.5"/>
+    <rect x="28" y="30" width="284" height="400" rx="8" fill="none" stroke="#C89F72" stroke-width="1.2" opacity="0.6"/>
+    <text x="170" y="138" fill="#C89F72" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" text-anchor="middle" letter-spacing="4">POUR OVER DRIP</text>
+    <text x="170" y="218" fill="#F3E6D3" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="42" font-weight="800" text-anchor="middle" letter-spacing="4">ĐÀ LẠT</text>
+    <text x="170" y="256" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle" letter-spacing="5">ROASTERY</text>
+    <circle cx="170" cy="340" r="40" fill="#C89F72" opacity="0.16"/>
+    <text x="170" y="346" fill="#E8D4B8" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="14" text-anchor="middle">10 BAGS</text>
+  </g>
+
+  <!-- Kraft pouch -->
+  <g transform="translate(500, 180) rotate(2)">
+    <rect width="310" height="470" rx="18" fill="#B58B5E"/>
+    <rect x="0" y="0" width="310" height="34" rx="8" fill="#9D754A"/>
+    <line x1="16" y1="54" x2="294" y2="54" stroke="#7A5835" stroke-width="2" stroke-dasharray="6 4"/>
+    <rect x="44" y="140" width="222" height="236" rx="10" fill="#14181F"/>
+    <text x="155" y="206" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" text-anchor="middle" letter-spacing="3">WASHED PROCESS</text>
+    <text x="155" y="256" fill="#F3F4F6" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="28" font-weight="800" text-anchor="middle">CẦU ĐẤT</text>
+    <text x="155" y="288" fill="#9CA3AF" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="15" text-anchor="middle">Citrus • Caramel • Floral</text>
+    <text x="155" y="336" fill="#C89F72" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="14" text-anchor="middle">NET WT. 250G</text>
+  </g>
+
+  <!-- Round seal sticker -->
+  <g transform="translate(940, 480)">
+    <circle r="118" fill="#1C2E26" stroke="#34D399" stroke-width="2.5"/>
+    <circle r="98" fill="none" stroke="#C89F72" stroke-width="1.2" stroke-dasharray="4 5"/>
+    <text y="-22" fill="#C89F72" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" text-anchor="middle" letter-spacing="3">FRESH ROAST</text>
+    <text y="16" fill="#F3F4F6" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="30" font-weight="800" text-anchor="middle" letter-spacing="3">ĐÀ LẠT</text>
+    <text y="48" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" text-anchor="middle" letter-spacing="3">SEAL Ø45MM</text>
+  </g>
+</svg>

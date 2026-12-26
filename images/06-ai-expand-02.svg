@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <rect width="1200" height="900" fill="#0B0D10"/>
+  <text x="56" y="64" fill="#6B7280" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" letter-spacing="2.4">06 / CATALOG SPREAD</text>
+  <text x="1144" y="64" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="end" letter-spacing="2">ISO FOGRA39</text>
+
+  <!-- Open editorial magazine spread -->
+  <g transform="translate(115, 172)">
+    <rect width="485" height="576" rx="6" fill="#162823"/>
+    <rect x="485" y="0" width="485" height="576" rx="6" fill="#EAE6DC"/>
+    <!-- Spine shadow -->
+    <rect x="470" y="0" width="30" height="576" fill="#000" opacity="0.22"/>
+    <!-- Left page art -->
+    <circle cx="242" cy="240" r="126" fill="#34D399" opacity="0.22"/>
+    <circle cx="242" cy="240" r="78" fill="#10B981" opacity="0.5"/>
+    <text x="56" y="486" fill="#F3F4F6" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="36" font-weight="800">Nature in Print</text>
+    <text x="56" y="524" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="14" letter-spacing="2">EDITION 06 • COATED 250GSM</text>
+    <!-- Right page typography -->
+    <text x="545" y="132" fill="#065F46" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="3">PREPRESS CALIBRATION</text>
+    <text x="545" y="196" fill="#111827" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="34" font-weight="800">Sắc nét từ màn hình</text>
+    <text x="545" y="238" fill="#111827" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="34" font-weight="800">đến bản in Offset</text>
+    <line x1="545" y1="274" x2="665" y2="274" stroke="#065F46" stroke-width="3"/>
+    <text x="545" y="330" fill="#4B5563" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="18">Loại bỏ hoàn toàn sọc moiré bằng</text>
+    <text x="545" y="362" fill="#4B5563" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="18">lọc tần số FFT, bù tràn lề liền mạch</text>
+    <text x="545" y="394" fill="#4B5563" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="18">và chuyển profile chuẩn FOGRA39.</text>
+    <text x="545" y="514" fill="#6B7280" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13">PAGE 012  •  300 DPI CMYK</text>
+  </g>
+</svg>

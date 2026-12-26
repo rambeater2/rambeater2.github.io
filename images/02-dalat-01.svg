@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="bg02" cx="48%" cy="40%" r="68%">
+      <stop offset="0%" stop-color="#27201B"/>
+      <stop offset="60%" stop-color="#131110"/>
+      <stop offset="100%" stop-color="#090B0E"/>
+    </radialGradient>
+    <linearGradient id="kraftFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C89F72"/>
+      <stop offset="100%" stop-color="#9A7248"/>
+    </linearGradient>
+    <linearGradient id="kraftSide" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#765433"/>
+      <stop offset="100%" stop-color="#8C6742"/>
+    </linearGradient>
+    <linearGradient id="coffeeBox" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1C2C25"/>
+      <stop offset="100%" stop-color="#101815"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg02)"/>
+  <rect x="0" y="654" width="1200" height="246" fill="#100F10"/>
+  <line x1="0" y1="654" x2="1200" y2="654" stroke="#2B241E" stroke-width="1"/>
+  <ellipse cx="470" cy="708" rx="190" ry="24" fill="#000" opacity="0.5"/>
+  <ellipse cx="770" cy="712" rx="170" ry="22" fill="#000" opacity="0.55"/>
+
+  <text x="56" y="64" fill="#9CA3AF" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" letter-spacing="2.4">02 / PACKAGING</text>
+  <text x="1144" y="64" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="end" letter-spacing="2">KRAFT NHẬT 280GSM</text>
+
+  <!-- Kraft coffee bag (left) -->
+  <g transform="translate(310, 210)">
+    <path d="M88 94 C88 8, 224 8, 224 94" fill="none" stroke="#1E2F27" stroke-width="14" stroke-linecap="round"/>
+    <polygon points="0,84 268,84 316,112 48,112" fill="#D5B289"/>
+    <polygon points="268,84 316,112 316,466 268,492" fill="url(#kraftSide)"/>
+    <rect x="0" y="84" width="268" height="408" fill="url(#kraftFront)"/>
+    <rect x="26" y="138" width="216" height="278" rx="4" fill="#1B2A23"/>
+    <circle cx="134" cy="222" r="36" fill="none" stroke="#D5B289" stroke-width="2"/>
+    <path d="M134 198 C118 206, 118 238, 134 246 C150 238, 150 206, 134 198 Z" fill="none" stroke="#D5B289" stroke-width="2"/>
+    <path d="M134 198 Q126 222 134 246" fill="none" stroke="#D5B289" stroke-width="1.8"/>
+    <text x="134" y="294" fill="#F3E6D3" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="25" font-weight="800" text-anchor="middle" letter-spacing="3">ĐÀ LẠT</text>
+    <text x="134" y="320" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" text-anchor="middle" letter-spacing="4">ROASTERY</text>
+    <line x1="78" y1="344" x2="190" y2="344" stroke="#34D399" stroke-width="1" opacity="0.5"/>
+    <text x="134" y="374" fill="#C9D1CC" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" text-anchor="middle" letter-spacing="1.5">SINGLE ORIGIN • 250G</text>
+  </g>
+
+  <!-- Rigid gift box (right) -->
+  <g transform="translate(650, 316)">
+    <polygon points="0,0 248,0 296,30 48,30" fill="#2A4036"/>
+    <polygon points="248,0 296,30 296,364 248,390" fill="#0D1411"/>
+    <rect x="0" y="0" width="248" height="390" fill="url(#coffeeBox)" stroke="#2F4A3E" stroke-width="1.2"/>
+    <!-- Kraft belly band -->
+    <rect x="0" y="138" width="248" height="118" fill="url(#kraftFront)"/>
+    <text x="124" y="188" fill="#131F19" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="800" text-anchor="middle" letter-spacing="3">ARABICA</text>
+    <text x="124" y="218" fill="#2F2318" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" text-anchor="middle" letter-spacing="3">1,500M ALTITUDE</text>
+    <text x="124" y="318" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" text-anchor="middle" letter-spacing="3">SPECIALTY RESERVE</text>
+  </g>
+</svg>

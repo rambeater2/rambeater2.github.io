@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="bg01" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#1E272B"/>
+      <stop offset="55%" stop-color="#11151B"/>
+      <stop offset="100%" stop-color="#090B0E"/>
+    </radialGradient>
+    <radialGradient id="spot01" cx="50%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bagFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#21352B"/>
+      <stop offset="52%" stop-color="#192921"/>
+      <stop offset="100%" stop-color="#111C17"/>
+    </linearGradient>
+    <linearGradient id="bagSide" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0D1612"/>
+      <stop offset="100%" stop-color="#16241D"/>
+    </linearGradient>
+    <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6E2A9"/>
+      <stop offset="48%" stop-color="#CFA55B"/>
+      <stop offset="100%" stop-color="#9A7231"/>
+    </linearGradient>
+    <linearGradient id="floor01" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#181D25"/>
+      <stop offset="100%" stop-color="#0C0F14"/>
+    </linearGradient>
+    <filter id="shadow01" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="20"/>
+      <feOffset dy="24"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.55"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="900" fill="url(#bg01)"/>
+  <rect width="1200" height="900" fill="url(#spot01)"/>
+  <!-- Studio plinth -->
+  <rect x="0" y="650" width="1200" height="250" fill="url(#floor01)"/>
+  <line x1="0" y1="650" x2="1200" y2="650" stroke="#26303C" stroke-width="1"/>
+  <ellipse cx="600" cy="712" rx="235" ry="30" fill="#000000" opacity="0.52"/>
+
+  <!-- Subtle corner editorial tags -->
+  <text x="56" y="64" fill="#6B7280" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" letter-spacing="2.4">01 / PACKAGING</text>
+  <text x="1144" y="64" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="end" letter-spacing="2">IVORY 300GSM</text>
+
+  <!-- Luxury Paper Bag -->
+  <g filter="url(#shadow01)">
+    <!-- Back rope handle -->
+    <path d="M516 266 C516 142, 696 142, 696 266" fill="none" stroke="#8C7A5B" stroke-width="8" stroke-linecap="round"/>
+    <!-- Inner opening collar -->
+    <polygon points="418,248 726,248 784,282 476,282" fill="#E8E4DA"/>
+    <polygon points="418,248 476,282 476,296 418,266" fill="#C9C3B4"/>
+    <!-- Side gusset -->
+    <polygon points="726,248 784,282 784,686 726,712" fill="url(#bagSide)"/>
+    <line x1="755" y1="265" x2="755" y2="699" stroke="#24382E" stroke-width="1.5" opacity="0.7"/>
+    <!-- Front face -->
+    <polygon points="418,248 726,248 726,712 418,712" fill="url(#bagFront)"/>
+    <rect x="418" y="248" width="308" height="464" fill="none" stroke="#2E4A3B" stroke-width="1.2"/>
+    <!-- Top inner fold shadow -->
+    <line x1="418" y1="292" x2="726" y2="292" stroke="#0D1612" stroke-width="2" opacity="0.55"/>
+    <!-- Gold eyelets -->
+    <circle cx="500" cy="296" r="10" fill="url(#goldFoil)"/>
+    <circle cx="500" cy="296" r="5" fill="#0A100D"/>
+    <circle cx="644" cy="296" r="10" fill="url(#goldFoil)"/>
+    <circle cx="644" cy="296" r="5" fill="#0A100D"/>
+    <!-- Front rope handle -->
+    <path d="M500 296 C500 156, 644 156, 644 296" fill="none" stroke="#D7C39A" stroke-width="9" stroke-linecap="round"/>
+    <path d="M500 296 C500 156, 644 156, 644 296" fill="none" stroke="#F6EBCD" stroke-width="2" stroke-linecap="round" opacity="0.6" transform="translate(-1,-1)"/>
+
+    <!-- Gold foil monogram & wordmark -->
+    <g transform="translate(572, 466)">
+      <circle r="48" fill="none" stroke="url(#goldFoil)" stroke-width="2"/>
+      <circle r="40" fill="none" stroke="url(#goldFoil)" stroke-width="0.9" opacity="0.65"/>
+      <path d="M-20 18 L-20 -18 L0 4 L20 -18 L20 18" fill="none" stroke="url(#goldFoil)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <line x1="-12" y1="18" x2="12" y2="18" stroke="url(#goldFoil)" stroke-width="1.6"/>
+    </g>
+    <text x="572" y="566" fill="url(#goldFoil)" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="30" font-weight="700" text-anchor="middle" letter-spacing="8">MỘC AN</text>
+    <text x="572" y="596" fill="#B8C4BC" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11.5" text-anchor="middle" letter-spacing="4">ATELIER • SAIGON</text>
+    <line x1="532" y1="620" x2="612" y2="620" stroke="url(#goldFoil)" stroke-width="1" opacity="0.7"/>
+  </g>
+</svg>

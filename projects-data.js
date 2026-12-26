@@ -1,258 +1,148 @@
 /**
  * ============================================================================
- * FILE DỮ LIỆU PORTFOLIO — DỄ TỰ CHỈNH SỬA (KHÔNG CẦN BIẾT CODE)
+ * FILE DỮ LIỆU PORTFOLIO SHOWCASE — DỄ TỰ SỬA (KHÔNG CẦN BIẾT CODE)
  * ============================================================================
- * Hướng dẫn nhanh:
- * 1. Để thay ảnh dự án: bỏ file ảnh (.jpg, .png, .webp hoặc .svg) vào thư mục `images/`
- *    rồi sửa tên file ở các dòng bắt đầu bằng `./images/...` bên dưới.
- * 2. Để sửa thông tin cá nhân & link liên hệ: chỉnh trong phần `PROFILE_DATA`.
- * 3. Để thêm dự án mới: sao chép 1 khối `{ ... }` trong `PROJECTS_DATA`, dán xuống dưới
- *    và đổi `id`, `code`, `title`, đường dẫn ảnh cùng bảng thông số in ấn.
- * 4. Luôn giữ đường dẫn tương đối bắt đầu bằng `./images/` để không bị lỗi khi đưa lên
- *    GitHub Pages / Vercel / Cloudflare Pages.
+ * HƯỚNG DẪN NHANH:
+ * 1. Thay ảnh dự án:
+ *    - Chép file ảnh (.jpg, .png, .webp hoặc .svg) vào thư mục `images/`
+ *    - Sau đó đổi tên file ở dòng `images: [ "./images/..." ]` bên dưới.
+ *    - Ảnh ĐẦU TIÊN trong mảng `images` sẽ tự động làm ảnh đại diện trên thẻ dự án.
+ *
+ * 2. Sửa thông tin liên hệ:
+ *    - Chỉnh trong khối `PROFILE_DATA` ngay bên dưới (email, Zalo, Facebook, Behance).
+ *
+ * 3. Thêm dự án mới:
+ *    - Sao chép 1 khối `{ ... }` trong `PROJECTS_DATA`, dán xuống dưới cùng
+ *      và đổi `id`, `code`, `category`, `title`, `summary`, `description`, `tags`, `images`.
+ *
+ * 4. Luôn dùng đường dẫn tương đối bắt đầu bằng `./images/` để chạy mượt trên
+ *    GitHub Pages, Vercel và Cloudflare Pages.
  * ============================================================================
  */
 
 const PROFILE_DATA = {
   // Tên hiển thị trên Header & Footer
   name: "QUÁCH KHẢI TRUNG",
-  roleTag: "PREPRESS & PACKAGING",
+  roleTag: "AI PREPRESS & PACKAGING",
   location: "TP.HCM",
 
   // Email dùng cho nút "Sao chép Email" ở Footer
   email: "quachkhaitrung.print@gmail.com",
 
-  // Đường dẫn liên hệ cá nhân (thay bằng link thật của bạn)
+  // Link liên hệ nhanh (thay bằng link thật của bạn)
   zaloUrl: "https://zalo.me/0900000000",
-  zaloLabel: "Zalo: 0900 000 000",
+  zaloLabel: "Nhắn Zalo",
   facebookUrl: "https://facebook.com/",
   behanceUrl: "https://behance.net/",
-
-  // Mã màu nhận diện thương hiệu ngành in
-  accentHex: "#354F3B",
-  accentCmyk: "C72 M38 Y78 K32",
 };
 
 /**
- * DANH SÁCH 6 DỰ ÁN MẪU
- * ----------------------
- * Các giá trị hợp lệ của `category` (dùng cho thanh lọc):
+ * DANH SÁCH 6 DỰ ÁN MẪU (THUẦN SHOWCASE HÌNH ẢNH)
+ * -----------------------------------------------
+ * Giá trị `category` hợp lệ (khớp với thanh lọc):
  *   - "packaging" : Túi giấy & Bao bì
  *   - "decal"     : Decal & Tem nhãn
  *   - "ai"        : Xử lý AI & Chế bản
  *
- * Các kiểu hiển thị đặc biệt trong cửa sổ xem chi tiết (Modal):
- *   - `mode: "dieline"` -> Hiện nút chuyển [Thành phẩm / Mockup] và [Khuôn bế / Dieline]
- *   - `mode: "compare"` -> Hiện thanh kéo trượt Before / After so sánh ảnh gốc và sau xử lý AI
- *   - `mode: "gallery"` -> Hiển thị ảnh lớn và dãy ảnh phụ bên dưới
+ * Mỗi dự án chỉ cần:
+ *   - id          : mã định danh duy nhất (không dấu, không khoảng trắng)
+ *   - code        : nhãn ngắn trên góc thẻ (ví dụ "01 / PACKAGING")
+ *   - category    : danh mục lọc ("packaging" | "decal" | "ai")
+ *   - title       : tên dự án
+ *   - summary     : 1 dòng tóm tắt ngắn hiển thị dưới tên dự án
+ *   - description : vài dòng mô tả hiển thị trong cửa sổ xem ảnh lớn (Lightbox)
+ *   - tags        : 2–3 nhãn ngắn (mảng chữ)
+ *   - images      : danh sách đường dẫn ảnh (ảnh đầu tiên là ảnh bìa)
  */
 const PROJECTS_DATA = [
   {
     id: "moc-an-bag",
     code: "01 / PACKAGING",
     category: "packaging",
-    categoryLabel: "Túi giấy & Bao bì",
-    mode: "dieline",
     title: "Túi Giấy Thời Trang Mộc An Atelier",
-    summary: "Ivory 300gsm • Ép kim vàng mờ • Dán máy",
-    thumbnail: "./images/01-bag-mockup.svg",
-
-    // Hai chế độ chính cho dự án túi giấy
-    mockupImage: "./images/01-bag-mockup.svg",
-    dielineImage: "./images/01-bag-dieline.svg",
-
-    // Các ảnh phụ khác (hiển thị dạng thumbnail bên dưới ảnh chính)
-    gallery: [
-      {
-        src: "./images/01-bag-mockup.svg",
-        label: "Mockup thành phẩm",
-        type: "mockup",
-      },
-      {
-        src: "./images/01-bag-dieline.svg",
-        label: "Khuôn bế (Dieline)",
-        type: "dieline",
-      },
-      {
-        src: "./images/01-bag-detail.svg",
-        label: "Chi tiết giấy & ép kim",
-        type: "detail",
-      },
-    ],
-
+    summary: "Ivory 300gsm • Ép kim vàng mờ • Dây dù cotton",
     description:
-      "Thiết kế cấu trúc và dàn bình khuôn bế túi giấy dòng thời trang linen cao cấp. Bố trí tai dán 18mm nằm bên trái để chạy máy dán keo tự động không bị lem mực, chừa khoảng thở chuẩn cho khuôn ép kim vàng mờ và khoen xỏ dây dù.",
-
-    specs: [
-      { label: "Kích thước", value: "240 × 320 × 100 mm (Khổ trải: 698 × 435 mm)" },
-      { label: "Chất liệu", value: "Giấy Ivory 300gsm, quai dây dù dệt Ø5mm" },
-      { label: "Hệ màu", value: "CMYK + Xanh Rêu (C72 M38 Y78 K32)" },
-      { label: "Gia công sau in", value: "Cán màng mờ 1 mặt, ép kim vàng mờ, bế dán máy" },
-      { label: "Công cụ / Kỹ thuật", value: "Adobe Illustrator, PDF/X-4, Bleed +3mm" },
+      "Thiết kế cấu trúc và nhận diện túi giấy cho dòng thời trang linen cao cấp Mộc An Atelier. Bề mặt cán mờ kết hợp mực xanh rêu sâu và ép kim vàng mờ sắc nét, tạo cảm giác sang trọng và đồng bộ cùng thẻ tag treo sản phẩm.",
+    tags: ["Ivory 300gsm", "Ép kim vàng mờ", "Cán màng mờ"],
+    images: [
+      "./images/01-moc-an-01.svg",
+      "./images/01-moc-an-02.svg",
+      "./images/01-moc-an-03.svg",
     ],
   },
-
   {
     id: "dalat-roastery",
     code: "02 / PACKAGING",
     category: "packaging",
-    categoryLabel: "Túi giấy & Bao bì",
-    mode: "dieline",
     title: "Bộ Túi & Hộp Quà Cà Phê Đà Lạt Roastery",
-    summary: "Kraft Nhật 280gsm • 2 màu pha Pantone • Bế rãnh dây",
-    thumbnail: "./images/02-coffee-mockup.svg",
-
-    mockupImage: "./images/02-coffee-mockup.svg",
-    dielineImage: "./images/02-coffee-dieline.svg",
-
-    gallery: [
-      {
-        src: "./images/02-coffee-mockup.svg",
-        label: "Mockup thành phẩm",
-        type: "mockup",
-      },
-      {
-        src: "./images/02-coffee-dieline.svg",
-        label: "Khuôn bế (Dieline)",
-        type: "dieline",
-      },
-      {
-        src: "./images/02-coffee-detail.svg",
-        label: "Bảng màu pha & giấy",
-        type: "detail",
-      },
-    ],
-
+    summary: "Kraft Nhật 280gsm • Hệ màu pha Pantone • Quai ruy-băng",
     description:
-      "Bộ túi quà tặng và hộp cứng cà phê rang xay đặc sản in trên nền giấy Kraft không tráng phủ. Sử dụng màu pha Pantone 5545 U tăng độ phủ mực và thiết lập Overprint Black cho chữ nhỏ dưới 8pt nhằm tránh lệch chồng màu khi in offset tốc độ cao.",
-
-    specs: [
-      { label: "Kích thước", value: "200 × 280 × 90 mm (Khổ trải: 595 × 385 mm)" },
-      { label: "Chất liệu", value: "Kraft Nhật nâu 280gsm, quai ruy-băng cotton" },
-      { label: "Hệ màu", value: "2 màu pha Pantone 5545 U + K100 Overprint" },
-      { label: "Gia công sau in", value: "Bế rãnh xỏ dây 20×3mm, gấp dán máy, tai dán trái 15mm" },
-      { label: "Công cụ / Kỹ thuật", value: "Illustrator, InDesign, Tách bản pha Pantone" },
+      "Hệ bao bì quà tặng và hộp cứng cà phê rang xay đặc sản in trên nền giấy Kraft không tráng phủ. Sử dụng 2 màu pha Pantone độ bám cao để chữ và biểu trưng luôn rõ nét, mang tinh thần thủ công mộc mạc của vùng cao nguyên.",
+    tags: ["Kraft 280gsm", "Pantone 5545 U", "Bao bì quà tặng"],
+    images: [
+      "./images/02-dalat-01.svg",
+      "./images/02-dalat-02.svg",
+      "./images/02-dalat-03.svg",
     ],
   },
-
   {
     id: "tiem-tra-la-decal",
     code: "03 / DECAL",
     category: "decal",
-    categoryLabel: "Decal & Tem nhãn",
-    mode: "gallery",
     title: "Bộ Tem Nhãn Decal Chống Thấm Tiệm Trà Lá",
-    summary: "Decal nhựa PVC mờ • Bế demi A3+ • 24 tem/tờ",
-    thumbnail: "./images/03-tea-decal-main.svg",
-
-    gallery: [
-      {
-        src: "./images/03-tea-decal-main.svg",
-        label: "Bộ tem thành phẩm",
-      },
-      {
-        src: "./images/03-tea-decal-sheet.svg",
-        label: "Dàn bình bài bế A3+",
-      },
-    ],
-
+    summary: "Decal nhựa PVC mờ • Kháng nước 100% • Bế demi A3+",
     description:
-      "Thiết kế đồng bộ 3 quy cách tem dán hũ trà (tem chính dạng vòm, tem niêm phong tròn Ø45mm và tem lô sản xuất bo góc). Dàn bình chung trên khổ A3+ (320×450mm) gắn sẵn 4 bo-mắt đọc quang học cho máy bế Graphtec, tối ưu 88% diện tích giấy.",
-
-    specs: [
-      { label: "Kích thước", value: "Tem chính 68×108mm • Tròn Ø45mm • Lô 75×32mm" },
-      { label: "Chất liệu", value: "Decal nhựa PVC trắng mờ kháng nước" },
-      { label: "Hệ màu", value: "CMYK (Mực Eco-Solvent / UV)" },
-      { label: "Gia công sau in", value: "Cán màng mờ, bế demi Spot CutContour" },
-      { label: "Công cụ / Kỹ thuật", value: "Illustrator, Cutting Master, Optical Mark" },
+      "Thiết kế đồng bộ 3 quy cách tem dán hũ trà gồm tem chính dạng vòm, tem niêm phong nắp tròn Ø45mm và tem thông tin lô sản xuất. Chất liệu decal nhựa PVC cán mờ giúp tem kháng nước, không bong mép khi bảo quản lạnh.",
+    tags: ["Decal PVC mờ", "Kháng nước", "Tem hũ trà"],
+    images: [
+      "./images/03-tea-01.svg",
+      "./images/03-tea-02.svg",
+      "./images/03-tea-03.svg",
     ],
   },
-
   {
     id: "lam-thao-serum",
     code: "04 / DECAL",
     category: "decal",
-    categoryLabel: "Decal & Tem nhãn",
-    mode: "gallery",
     title: "Nhãn Cuộn Chai Serum Mỹ Phẩm Lâm Thảo",
-    summary: "Decal xi bạc mờ • In Flexo UV • Lõi Ø76mm",
-    thumbnail: "./images/04-serum-label-main.svg",
-
-    gallery: [
-      {
-        src: "./images/04-serum-label-main.svg",
-        label: "Phối cảnh & trải phẳng",
-      },
-      {
-        src: "./images/04-serum-label-roll.svg",
-        label: "Sơ đồ xả cuộn #3",
-      },
-    ],
-
+    summary: "Decal xi bạc mờ • In Flexo UV • Lõi cuộn Ø76mm",
     description:
-      "Thiết kế nhãn quấn tròn cho chai serum thủy tinh hổ phách 30ml. Xử lý lưới chữ thành phần siêu nhỏ 4.5pt sắc nét trên nền decal xi bạc có lót trắng (White Ink), đồng thời bàn giao sơ đồ chiều xả cuộn #3 khớp với dây chuyền dán nhãn tự động của xưởng.",
-
-    specs: [
-      { label: "Kích thước", value: "98 × 46 mm (Bo góc R2, Step 50mm, Gap 4mm)" },
-      { label: "Chất liệu", value: "Decal nhựa xi bạc mờ chống dầu & tinh chất" },
-      { label: "Hệ màu", value: "CMYK + 1 lớp mực trắng lót (Spot White)" },
-      { label: "Gia công sau in", value: "In Flexo UV, bế cuộn lõi Ø76mm, chiều ra #3" },
-      { label: "Công cụ / Kỹ thuật", value: "Illustrator, Kiểm tra Barcode EAN-13" },
+      "Nhãn quấn tròn cho chai serum thủy tinh hổ phách 30ml với bề mặt xi bạc mờ chống dầu tinh chất. Xử lý lớp mực trắng lót (Spot White) chuẩn xác giúp các chi tiết chữ thành phần siêu nhỏ vẫn sắc nét khi in Flexo UV.",
+    tags: ["Decal xi bạc", "Flexo UV", "Spot White"],
+    images: [
+      "./images/04-serum-01.svg",
+      "./images/04-serum-02.svg",
+      "./images/04-serum-03.svg",
     ],
   },
-
   {
     id: "ai-logo-restore",
     code: "05 / AI PREPRESS",
     category: "ai",
-    categoryLabel: "Xử lý AI & Chế bản",
-    mode: "compare",
-    title: "Phục Chế & Vector Hóa Logo Khách Hàng Vỡ Nét",
-    summary: "AI Upscale 4× • Vẽ lại Vector • Chuẩn ép kim",
-    thumbnail: "./images/05-ai-logo-after.svg",
-
-    // Hai ảnh dùng cho thanh trượt Before / After
-    beforeImage: "./images/05-ai-logo-before.svg",
-    afterImage: "./images/05-ai-logo-after.svg",
-    beforeLabel: "Trước: 72 DPI / Vỡ nét",
-    afterLabel: "Sau: Vector / 300 DPI",
-
+    title: "Phục Chế & Vector Hóa Logo Chuẩn Ép Kim",
+    summary: "AI Upscale 4× • Đồ nét Bezier • Xuất khuôn CNC",
     description:
-      "Khách hàng chỉ còn ảnh chụp logo JPEG nén kích thước nhỏ (320×240px) bị dính nền xám và răng cưa không thể làm khuôn ép kim. Kết hợp AI khử nhiễu, nâng độ phân giải 4× để làm rõ cấu trúc nét, sau đó đồ lại hoàn toàn bằng Vector Bezier sắc nét.",
-
-    specs: [
-      { label: "Kích thước", value: "Đầu vào 320×240px → Vector vô cực" },
-      { label: "Chất liệu", value: "Xuất file cho túi giấy, hộp cứng & danh thiếp" },
-      { label: "Hệ màu", value: "RGB (Gốc) → CMYK + Spot Foil Vàng mờ" },
-      { label: "Gia công sau in", value: "Đủ độ sắc nét xuất khuôn kẽm CNC ép kim" },
-      { label: "Công cụ / Kỹ thuật", value: "AI Super-Resolution, Illustrator Pen Tool" },
+      "Từ file ảnh JPEG nén độ phân giải thấp, ứng dụng công cụ AI nâng nét kết hợp vẽ lại toàn bộ đường cong Bezier sạch sẽ. Kết quả đạt độ sắc nét vô cực, sẵn sàng xuất khuôn kẽm CNC ép kim, dập chìm và in lụa.",
+    tags: ["AI Upscale 4×", "Vector Bezier", "Chuẩn ép kim"],
+    images: [
+      "./images/05-ai-logo-01.svg",
+      "./images/05-ai-logo-02.svg",
+      "./images/05-ai-logo-03.svg",
     ],
   },
-
   {
     id: "ai-bleed-outpaint",
     code: "06 / AI PREPRESS",
     category: "ai",
-    categoryLabel: "Xử lý AI & Chế bản",
-    mode: "compare",
-    title: "Mở Rộng Tràn Lề (Bleed) & Khử Moiré Bằng AI",
-    summary: "AI Generative Expand • +3mm Bleed • FOGRA39",
-    thumbnail: "./images/06-ai-bleed-after.svg",
-
-    beforeImage: "./images/06-ai-bleed-before.svg",
-    afterImage: "./images/06-ai-bleed-after.svg",
-    beforeLabel: "Trước: Thiếu Bleed / Moiré",
-    afterLabel: "Sau: +3mm Bleed / CMYK",
-
+    title: "Mở Rộng Tràn Lề & Chuẩn Hóa Màu Bằng AI",
+    summary: "AI Expand +3mm • Lọc moiré FFT • ISO FOGRA39",
     description:
-      "File ấn phẩm khách gửi bị cắt sát viền (0mm bleed) dễ lộ mép trắng khi dao xén lệch và dính sọc moiré do chụp lại từ ấn phẩm cũ. Ứng dụng AI Generative Expand để bù tràn lề +3mm liền mạch cả 4 cạnh, lọc moiré tần số FFT và cân màu chuẩn ISO Coated FOGRA39.",
-
-    specs: [
-      { label: "Kích thước", value: "Thành phẩm 210×297mm (+3mm Bleed mỗi cạnh)" },
-      { label: "Chất liệu", value: "Poster / Bìa catalog giấy Couche 250gsm" },
-      { label: "Hệ màu", value: "RGB → CMYK Coated FOGRA39 (300 DPI)" },
-      { label: "Gia công sau in", value: "Gắn dấu xén Crop Marks, sẵn sàng bình bản" },
-      { label: "Công cụ / Kỹ thuật", value: "Photoshop AI Expand, FFT Descreen, Preflight" },
+      "Tối ưu ấn phẩm poster và bìa catalog bị cắt sát viền bằng AI Generative Expand để bù tràn lề +3mm liền mạch cả 4 cạnh. Đồng thời khử sọc moiré và cân chỉnh hệ màu CMYK chuẩn ISO Coated FOGRA39 (300 DPI).",
+    tags: ["AI Expand", "FOGRA39", "300 DPI CMYK"],
+    images: [
+      "./images/06-ai-expand-01.svg",
+      "./images/06-ai-expand-02.svg",
+      "./images/06-ai-expand-03.svg",
     ],
   },
 ];

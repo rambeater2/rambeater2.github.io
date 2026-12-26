@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="bg03" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#152621"/>
+      <stop offset="60%" stop-color="#0D1116"/>
+      <stop offset="100%" stop-color="#080A0D"/>
+    </radialGradient>
+    <linearGradient id="tinGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14181D"/>
+      <stop offset="30%" stop-color="#28313A"/>
+      <stop offset="72%" stop-color="#191F26"/>
+      <stop offset="100%" stop-color="#0B0E12"/>
+    </linearGradient>
+    <linearGradient id="labelCream" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#F2EEE4"/>
+      <stop offset="100%" stop-color="#DDD6C5"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg03)"/>
+  <rect x="0" y="654" width="1200" height="246" fill="#0F1318"/>
+  <line x1="0" y1="654" x2="1200" y2="654" stroke="#1F2933"/>
+  <ellipse cx="450" cy="702" rx="155" ry="22" fill="#000" opacity="0.55"/>
+  <ellipse cx="765" cy="702" rx="155" ry="22" fill="#000" opacity="0.55"/>
+
+  <text x="56" y="64" fill="#6B7280" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" letter-spacing="2.4">03 / DECAL &amp; LABEL</text>
+  <text x="1144" y="64" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="end" letter-spacing="2">PVC WATERPROOF</text>
+
+  <!-- Left Tea Tin -->
+  <g transform="translate(310, 224)">
+    <rect x="0" y="0" width="280" height="62" rx="12" fill="url(#tinGrad)"/>
+    <rect x="10" y="54" width="260" height="420" rx="14" fill="url(#tinGrad)"/>
+    <!-- Arched PVC decal -->
+    <path d="M46 420 L46 218 A94 94 0 0 1 234 218 L234 420 Z" fill="url(#labelCream)"/>
+    <path d="M58 408 L58 222 A82 82 0 0 1 222 222 L222 408 Z" fill="none" stroke="#1E3A2F" stroke-width="1.4"/>
+    <path d="M140 182 C118 202, 118 232, 140 248 C162 232, 162 202, 140 182 Z" fill="#1E3A2F"/>
+    <line x1="140" y1="186" x2="140" y2="246" stroke="#34D399" stroke-width="1.5"/>
+    <text x="140" y="294" fill="#111C17" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="800" text-anchor="middle" letter-spacing="2">TRÀ LÁ</text>
+    <text x="140" y="324" fill="#1E3A2F" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" text-anchor="middle" letter-spacing="2">OOLONG XANH</text>
+    <text x="140" y="368" fill="#4B5563" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" text-anchor="middle">NET 120G • BẢO LỘC</text>
+  </g>
+
+  <!-- Right Tea Tin -->
+  <g transform="translate(625, 274)">
+    <rect x="0" y="0" width="280" height="58" rx="12" fill="url(#tinGrad)"/>
+    <rect x="10" y="50" width="260" height="374" rx="14" fill="url(#tinGrad)"/>
+    <!-- Emerald dark label -->
+    <path d="M46 376 L46 190 A94 94 0 0 1 234 190 L234 376 Z" fill="#162922" stroke="#34D399" stroke-width="1.4"/>
+    <circle cx="140" cy="176" r="24" fill="none" stroke="#34D399" stroke-width="1.5"/>
+    <text x="140" y="181" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" text-anchor="middle">LÁ</text>
+    <text x="140" y="246" fill="#F3F4F6" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="24" font-weight="800" text-anchor="middle" letter-spacing="2">HỒNG TRÀ</text>
+    <text x="140" y="276" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" text-anchor="middle" letter-spacing="2">SHAN TUYẾT</text>
+    <text x="140" y="328" fill="#9CA3AF" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" text-anchor="middle">NET 100G • HÀ GIANG</text>
+  </g>
+</svg>

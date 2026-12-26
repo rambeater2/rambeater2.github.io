@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quách Khải Trung — Prepress &amp; Packaging Portfolio</title>
+  <title>Quách Khải Trung — AI Prepress &amp; Packaging Showcase</title>
   <meta
     name="description"
-    content="Portfolio cá nhân của Quách Khải Trung — Graphic & Packaging Designer chuyên về thiết kế bao bì túi giấy, decal tem nhãn, dàn bình bài chuẩn xưởng in và xử lý file in bằng AI."
+    content="Portfolio Showcase cá nhân của Quách Khải Trung — Thiết kế bao bì, túi giấy, decal tem nhãn và ứng dụng AI tối ưu file chuẩn in tại TP.HCM."
   >
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23354F3B' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cline x1='12' y1='1' x2='12' y2='23'/%3E%3Cline x1='1' y1='12' x2='23' y2='12'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2334D399' stroke-width='2'%3E%3Crect x='3' y='3' width='18' height='18' rx='4'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E"
   >
   <!-- Google Fonts hỗ trợ tiếng Việt đẹp -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,28 +23,17 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <!-- Ký hiệu dấu định vị góc bản in (tinh tế, cố định ở góc) -->
-  <div class="print-corner-mark print-corner-tl" aria-hidden="true"></div>
-  <div class="print-corner-mark print-corner-tr" aria-hidden="true"></div>
-
-  <!-- 1. HEADER CỐ ĐỊNH (STICKY, GỌN GÀNG) -->
+  <!-- 1. HEADER CỐ ĐỊNH (STICKY, KÍNH MỜ) -->
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand" aria-label="Về đầu trang Quách Khải Trung">
-        <span class="reg-icon" aria-hidden="true">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
-            <circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.2"/>
-            <line x1="10" y1="0" x2="10" y2="20" stroke="currentColor" stroke-width="1.2"/>
-            <line x1="0" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="1.2"/>
-          </svg>
-        </span>
+        <span class="brand-dot" aria-hidden="true"></span>
         <span class="brand-name" id="header-name">QUÁCH KHẢI TRUNG</span>
-        <span class="brand-badge" id="header-role">PREPRESS &amp; PACKAGING</span>
+        <span class="brand-tag mono" id="header-role">AI PREPRESS &amp; PACKAGING</span>
       </a>
 
       <nav class="site-nav" aria-label="Điều hướng chính">
         <a href="#projects" class="nav-link">Dự án</a>
-        <a href="#workflow" class="nav-link">Quy trình</a>
         <a href="#contact" class="nav-link">Liên hệ</a>
         <a href="#contact" class="btn-primary nav-cta">Liên hệ ngay</a>
       </nav>
@@ -52,42 +41,27 @@
   </header>
 
   <main id="top">
-    <!-- 2. HERO SECTION CỰC GỌN (PROJECT-FIRST) -->
+    <!-- 2. HERO SECTION CỰC GỌN (CHIẾM KHOẢNG 25-30% MÀN HÌNH) -->
     <section class="hero-section">
       <div class="container hero-inner">
-        <div class="hero-main">
-          <p class="hero-meta mono">CMYK • 300 DPI • PRINT-READY • <span id="hero-location">TP.HCM</span></p>
-          <h1 class="hero-title">
-            Thiết kế Bao bì, Decal &amp; Chế bản in ấn chuẩn xưởng.
-          </h1>
-          <p class="hero-desc">
-            Chuyên thiết kế bao bì túi giấy, decal tem nhãn, dàn bình bài chuẩn xưởng in
-            và ứng dụng AI tối ưu độ nét, mở rộng tràn lề cho file in thực tế.
-          </p>
+        <div class="hero-badge mono">
+          <span class="badge-dot" aria-hidden="true"></span>
+          <span>AI PREPRESS • CMYK • 300 DPI • <span id="hero-location">TP.HCM</span></span>
         </div>
-
-        <!-- Chi tiết kỹ thuật CMYK tinh tế bên phải -->
-        <aside class="hero-spec-card" aria-label="Thông số màu nhấn thương hiệu">
-          <div class="cmyk-dots" aria-hidden="true">
-            <span class="dot dot-c" title="Cyan"></span>
-            <span class="dot dot-m" title="Magenta"></span>
-            <span class="dot dot-y" title="Yellow"></span>
-            <span class="dot dot-k" title="Key / Black"></span>
-            <span class="dot dot-spot" title="Spot Xanh Rêu"></span>
-          </div>
-          <div class="swatch-meta mono">
-            <span class="swatch-label">ACCENT INK</span>
-            <strong id="hero-cmyk">C72 M38 Y78 K32</strong>
-          </div>
-        </aside>
+        <h1 class="hero-title">
+          Thiết kế Bao bì, Tem nhãn &amp; Tối ưu file in bằng AI.
+        </h1>
+        <p class="hero-desc">
+          Thiết kế bao bì, túi giấy, decal tem nhãn &amp; ứng dụng AI tối ưu file chuẩn in — sắc nét từ màn hình đến thành phẩm.
+        </p>
       </div>
     </section>
 
-    <!-- 3. KHU VỰC CHÍNH — LƯỚI TRƯNG BÀY DỰ ÁN -->
-    <section class="projects-section" id="projects">
+    <!-- 3. LƯỚI SHOWCASE DỰ ÁN (TRỌNG TÂM TRANG) -->
+    <section class="showcase-section" id="projects">
       <div class="container">
-        <div class="toolbar">
-          <div class="filter-tabs" role="tablist" aria-label="Lọc dự án theo danh mục">
+        <div class="filter-bar">
+          <div class="filter-tabs" role="tablist" aria-label="Lọc dự án theo hạng mục">
             <button
               type="button"
               class="filter-tab is-active"
@@ -129,223 +103,115 @@
               Xử lý AI &amp; Chế bản
             </button>
           </div>
-
-          <div class="toolbar-note mono">
-            Bấm vào dự án để xem Khuôn bế / So sánh AI
-          </div>
         </div>
 
-        <!-- Lưới dự án được render tự động từ projects-data.js -->
+        <!-- Lưới dự án được render động từ projects-data.js -->
         <div class="projects-grid" id="projects-grid" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <!-- 5. QUY TRÌNH LÀM VIỆC (4 CỘT NGẮN GỌN) -->
-    <section class="workflow-section" id="workflow">
-      <div class="container">
-        <div class="section-head">
-          <span class="mono section-kicker">WORKFLOW / 01–04</span>
-          <h2 class="section-title">Quy trình sản xuất file chuẩn xưởng in</h2>
-        </div>
-
-        <ol class="workflow-grid">
-          <li class="workflow-step">
-            <span class="step-num mono">01</span>
-            <h3 class="step-title">Thiết kế &amp; Dựng mẫu</h3>
-            <p class="step-desc">
-              Xây dựng bố cục, chọn định lượng giấy, chất liệu decal và dựng phối cảnh thực tế.
-            </p>
-          </li>
-          <li class="workflow-step">
-            <span class="step-num mono">02</span>
-            <h3 class="step-title">Dàn bình bài &amp; Khuôn bế</h3>
-            <p class="step-desc">
-              Vẽ khuôn bế vector chuẩn đường cấn/đường bế, tai dán và tối ưu khổ giấy in.
-            </p>
-          </li>
-          <li class="workflow-step">
-            <span class="step-num mono">03</span>
-            <h3 class="step-title">Xử lý AI &amp; Chuẩn hóa màu</h3>
-            <p class="step-desc">
-              Nâng độ nét logo, mở rộng bleed +3mm bằng AI và cân chỉnh hệ màu CMYK / Pantone.
-            </p>
-          </li>
-          <li class="workflow-step">
-            <span class="step-num mono">04</span>
-            <h3 class="step-title">Xuất file chuẩn xưởng in</h3>
-            <p class="step-desc">
-              Convert font, kiểm tra Overprint, gắn dấu xén và xuất PDF/X-4 sẵn sàng in ngay.
-            </p>
-          </li>
-        </ol>
       </div>
     </section>
   </main>
 
-  <!-- 6. FOOTER & LIÊN HỆ NHANH -->
+  <!-- 5. FOOTER & LIÊN HỆ NHANH -->
   <footer class="site-footer" id="contact">
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <div class="footer-name-row">
-            <span class="reg-icon" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
-                <circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="10" y1="0" x2="10" y2="20" stroke="currentColor" stroke-width="1.2"/>
-                <line x1="0" y1="10" x2="20" y2="10" stroke="currentColor" stroke-width="1.2"/>
-              </svg>
-            </span>
-            <strong id="footer-name">QUÁCH KHẢI TRUNG</strong>
-          </div>
-          <p class="footer-note">
-            Nhận thiết kế bao bì túi giấy, decal tem nhãn, dàn bình bài và xử lý file in gấp chuẩn xưởng tại TP.HCM &amp; làm việc từ xa.
-          </p>
-        </div>
-
-        <div class="footer-actions">
-          <button type="button" class="btn-outline" id="copy-email-btn">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="1"/>
-              <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>
-            </svg>
-            <span id="copy-email-label">Sao chép Email</span>
-          </button>
-
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" id="footer-zalo-link">
-            Nhắn Zalo
-          </a>
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" id="footer-fb-link">
-            Facebook
-          </a>
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" id="footer-behance-link">
-            Behance
-          </a>
-        </div>
+    <div class="container footer-inner">
+      <div class="footer-info">
+        <strong class="footer-name" id="footer-name">QUÁCH KHẢI TRUNG</strong>
+        <p class="footer-note">
+          Thiết kế bao bì, túi giấy, decal tem nhãn &amp; xử lý AI chuẩn in tại TP.HCM.
+        </p>
       </div>
 
-      <!-- Thanh kỹ thuật chân trang bản in -->
-      <div class="footer-print-bar mono">
-        <div class="color-strip">
-          <span class="swatch-block" aria-hidden="true"></span>
-          <span id="footer-cmyk-bar">CMYK XANH RÊU — C72 M38 Y78 K32 (#354F3B)</span>
-        </div>
-        <div class="footer-copy">
-          <span class="cmyk-dots-mini" aria-hidden="true">
-            <i class="dot dot-c"></i>
-            <i class="dot dot-m"></i>
-            <i class="dot dot-y"></i>
-            <i class="dot dot-k"></i>
-          </span>
-          <span>© 2026 <span id="footer-copyright-name">QUÁCH KHẢI TRUNG</span> • PRINT-READY PORTFOLIO</span>
-        </div>
+      <div class="footer-actions">
+        <button type="button" class="btn-outline" id="copy-email-btn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span id="copy-email-label">Sao chép Email</span>
+        </button>
+
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" id="footer-zalo-link">
+          Nhắn Zalo
+        </a>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" id="footer-fb-link">
+          Facebook
+        </a>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn-outline" id="footer-behance-link">
+          Behance
+        </a>
       </div>
+    </div>
+
+    <div class="container footer-bottom mono">
+      <span>© 2026 <span id="footer-copyright-name">QUÁCH KHẢI TRUNG</span></span>
+      <span>AI PREPRESS &amp; PACKAGING SHOWCASE</span>
     </div>
   </footer>
 
-  <!-- 4. CỬA SỔ XEM CHI TIẾT DỰ ÁN (PROJECT MODAL) -->
+  <!-- 4. CỬA SỔ XEM CHI TIẾT DỰ ÁN (GALLERY LIGHTBOX / MODAL) -->
   <div
-    class="modal-overlay"
-    id="project-modal"
+    class="lightbox-overlay"
+    id="project-lightbox"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="modal-title"
+    aria-labelledby="lightbox-title"
     hidden
   >
-    <div class="modal-dialog">
-      <!-- Dấu xén tinh tế 4 góc của modal -->
-      <div class="modal-header">
-        <div class="modal-header-info">
-          <span class="modal-code mono" id="modal-code">01 / PACKAGING</span>
-          <span class="modal-sep" aria-hidden="true">/</span>
-          <span class="modal-category" id="modal-category">Túi giấy &amp; Bao bì</span>
-        </div>
-        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Đóng cửa sổ chi tiết">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
-            <line x1="5" y1="5" x2="19" y2="19"/>
-            <line x1="19" y1="5" x2="5" y2="19"/>
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <span class="lightbox-code mono" id="lightbox-code">01 / PACKAGING</span>
+        <span class="lightbox-counter mono" id="lightbox-counter">1 / 3</span>
+        <button
+          type="button"
+          class="lightbox-close"
+          id="lightbox-close-btn"
+          aria-label="Đóng cửa sổ xem ảnh"
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
         </button>
       </div>
 
-      <div class="modal-body">
-        <!-- Cột trái / Phía trên: Khu vực hiển thị trực quan -->
-        <div class="modal-visual-col">
-          <!-- Thanh chuyển chế độ Mockup / Dieline (chỉ hiện với dự án túi giấy) -->
-          <div class="mode-switch" id="dieline-switch" hidden>
-            <button type="button" class="mode-btn is-active" id="btn-mode-mockup" data-mode="mockup">
-              Thành phẩm / Mockup
-            </button>
-            <button type="button" class="mode-btn" id="btn-mode-dieline" data-mode="dieline">
-              Khuôn bế / Dieline
-            </button>
-          </div>
+      <div class="lightbox-stage">
+        <button
+          type="button"
+          class="stage-nav stage-prev"
+          id="lightbox-prev"
+          aria-label="Ảnh trước"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
 
-          <!-- Khung hiển thị ảnh thường / Mockup / Dieline -->
-          <div class="visual-stage" id="visual-stage">
-            <img id="modal-main-img" src="./images/01-bag-mockup.svg" alt="" class="modal-main-img">
-          </div>
-
-          <!-- Khung thanh kéo trượt Before / After (chỉ hiện với dự án Xử lý AI) -->
-          <div class="compare-stage" id="compare-stage" hidden>
-            <div class="compare-wrapper" id="compare-wrapper">
-              <!-- Ảnh AFTER nằm nền dưới cùng -->
-              <img id="compare-after-img" src="" alt="" class="compare-img compare-img-after">
-              <!-- Ảnh BEFORE nằm trên, bị cắt theo vị trí thanh trượt -->
-              <div class="compare-before-layer" id="compare-before-layer">
-                <img id="compare-before-img" src="" alt="" class="compare-img compare-img-before">
-              </div>
-              <!-- Nhãn nhỏ góc -->
-              <span class="compare-badge compare-badge-before mono" id="compare-before-label">Trước</span>
-              <span class="compare-badge compare-badge-after mono" id="compare-after-label">Sau</span>
-              <!-- Đường kẻ & Tay nắm kéo -->
-              <div class="compare-handle" id="compare-handle" aria-hidden="true">
-                <div class="compare-knob">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="9 6 3 12 9 18"/>
-                    <polyline points="15 6 21 12 15 18"/>
-                  </svg>
-                </div>
-              </div>
-              <!-- Input range trong suốt để hỗ trợ kéo mượt cả chuột, cảm ứng và bàn phím -->
-              <input
-                type="range"
-                id="compare-range"
-                class="compare-range"
-                min="0"
-                max="100"
-                value="50"
-                aria-label="Kéo để so sánh ảnh trước và sau khi xử lý AI"
-              >
-            </div>
-            <p class="compare-hint mono">← Kéo thanh trượt trái / phải để so sánh file gốc và sau khi xử lý AI →</p>
-          </div>
-
-          <!-- Dãy ảnh phụ (thumbnails) -->
-          <div class="modal-thumbs" id="modal-thumbs" hidden></div>
+        <div class="stage-frame">
+          <img id="lightbox-main-img" src="./images/01-moc-an-01.svg" alt="" class="stage-img">
         </div>
 
-        <!-- Cột phải / Phía dưới: Thông tin & Bảng thông số in ấn -->
-        <aside class="modal-specs-col">
-          <h2 class="modal-title" id="modal-title">Tên dự án</h2>
-          <p class="modal-desc" id="modal-desc">Mô tả bài toán và giải pháp xử lý...</p>
+        <button
+          type="button"
+          class="stage-nav stage-next"
+          id="lightbox-next"
+          aria-label="Ảnh tiếp theo"
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+      </div>
 
-          <div class="specs-box">
-            <div class="specs-box-head mono">
-              <span>PRINT SPECIFICATIONS</span>
-              <span>CMYK READY</span>
-            </div>
-            <dl class="specs-list" id="modal-specs-list"></dl>
-          </div>
+      <!-- Dải thumbnail bên dưới -->
+      <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
 
-          <div class="modal-footer-actions">
-            <a href="#contact" class="btn-primary modal-contact-btn" id="modal-contact-btn">
-              Trao đổi dự án tương tự
-            </a>
-            <button type="button" class="btn-outline" id="modal-close-secondary">
-              Đóng (ESC)
-            </button>
-          </div>
-        </aside>
+      <!-- Mô tả ngắn gọn của dự án -->
+      <div class="lightbox-info">
+        <div class="lightbox-info-main">
+          <h2 class="lightbox-title" id="lightbox-title">Tên dự án</h2>
+          <p class="lightbox-desc" id="lightbox-desc">Mô tả dự án...</p>
+        </div>
+        <div class="lightbox-tags" id="lightbox-tags"></div>
       </div>
     </div>
   </div>
@@ -355,7 +221,6 @@
     Đã copy
   </div>
 
-  <!-- Nạp dữ liệu trước, sau đó nạp logic -->
   <script src="./projects-data.js"></script>
   <script src="./script.js"></script>
 </body>

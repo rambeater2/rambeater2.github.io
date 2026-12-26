@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <radialGradient id="bg05" cx="50%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#142923"/>
+      <stop offset="60%" stop-color="#0D1116"/>
+      <stop offset="100%" stop-color="#07090C"/>
+    </radialGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6EE7B7"/>
+      <stop offset="55%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#bg05)"/>
+  <text x="56" y="64" fill="#6B7280" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" letter-spacing="2.4">05 / AI PREPRESS</text>
+  <text x="1144" y="64" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="end" letter-spacing="2">VECTOR RESTORED</text>
+
+  <!-- Subtle construction rings -->
+  <circle cx="600" cy="435" r="245" fill="none" stroke="#34D399" stroke-opacity="0.12" stroke-width="1"/>
+  <circle cx="600" cy="435" r="175" fill="none" stroke="#34D399" stroke-opacity="0.2" stroke-width="1"/>
+  <line x1="250" y1="435" x2="950" y2="435" stroke="#34D399" stroke-opacity="0.1" stroke-width="1"/>
+  <line x1="600" y1="145" x2="600" y2="725" stroke="#34D399" stroke-opacity="0.1" stroke-width="1"/>
+
+  <!-- Precision Vector Emblem -->
+  <g transform="translate(600, 435)">
+    <polygon points="0,-138 120,-69 120,69 0,138 -120,69 -120,-69" fill="#0F1815" stroke="url(#emeraldGrad)" stroke-width="4.5"/>
+    <polygon points="0,-96 84,-48 84,48 0,96 -84,48 -84,-48" fill="none" stroke="#F3F4F6" stroke-width="2" opacity="0.85"/>
+    <path d="M-44 40 L0 -46 L44 40 M-24 8 L24 8" fill="none" stroke="url(#emeraldGrad)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <text x="600" y="706" fill="#F3F4F6" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="38" font-weight="800" text-anchor="middle" letter-spacing="8">AURA STUDIO</text>
+  <text x="600" y="746" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="middle" letter-spacing="3.5">AI UPSCALE 4×  •  BEZIER VECTOR  •  CNC FOIL READY</text>
+</svg>

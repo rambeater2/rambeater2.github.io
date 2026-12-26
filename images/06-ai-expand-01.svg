@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900">
+  <defs>
+    <linearGradient id="sky06" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F2C27"/>
+      <stop offset="48%" stop-color="#193A32"/>
+      <stop offset="100%" stop-color="#0B1317"/>
+    </linearGradient>
+    <radialGradient id="sun06" cx="62%" cy="34%" r="35%">
+      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="900" fill="#0B0D10"/>
+  <text x="56" y="64" fill="#6B7280" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="16" letter-spacing="2.4">06 / AI PREPRESS</text>
+  <text x="1144" y="64" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="15" text-anchor="end" letter-spacing="2">CMYK • 300 DPI</text>
+
+  <!-- Expanded poster artwork frame -->
+  <g transform="translate(130, 128)">
+    <rect width="940" height="650" rx="18" fill="url(#sky06)" stroke="#243832" stroke-width="1.5"/>
+    <rect width="940" height="650" rx="18" fill="url(#sun06)"/>
+    <!-- Abstract botanical mountain waves (seamless outpaint art) -->
+    <path d="M0 440 Q220 310 470 400 T940 350 L940 650 L0 650 Z" fill="#102420"/>
+    <path d="M0 510 Q280 410 560 495 T940 460 L940 650 L0 650 Z" fill="#0B1916"/>
+    <circle cx="585" cy="230" r="88" fill="#34D399" opacity="0.24"/>
+    <circle cx="585" cy="230" r="54" fill="#A7F3D0" opacity="0.78"/>
+    <!-- Subtle inner trim line -->
+    <rect x="44" y="44" width="852" height="562" rx="6" fill="none" stroke="#34D399" stroke-width="1.2" stroke-dasharray="8 8" opacity="0.55"/>
+    <text x="86" y="122" fill="#F3F4F6" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="44" font-weight="800" letter-spacing="1">BOTANICAL</text>
+    <text x="86" y="168" fill="#34D399" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="18" letter-spacing="4">EXHIBITION 2026</text>
+    <text x="86" y="566" fill="#D1D5DB" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="14" letter-spacing="2">SEAMLESS AI EXPAND +3MM BLEED</text>
+  </g>
+</svg>
