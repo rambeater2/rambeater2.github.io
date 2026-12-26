@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <filter id="decalShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+      <feOffset dx="4" dy="10"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.14"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="#F2F0EA"/>
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#71717A" letter-spacing="0.08em">
+    <text x="32" y="34">FIG. 03A — BỘ TEM NHÃN DECAL NHỰA MỜ</text>
+    <text x="768" y="34" text-anchor="end">CHỐNG THẤM • BẾ DEMI</text>
+    <line x1="32" y1="44" x2="768" y2="44" stroke="#D5D1C7" stroke-width="1"/>
+  </g>
+
+  <!-- Main Arch Label Sticker (Center Left) -->
+  <g filter="url(#decalShadow)" transform="translate(106, 98)">
+    <!-- White vinyl die-cut edge -->
+    <path d="M 0 110 C 0 38, 52 0, 122 0 C 192 0, 244 38, 244 110 L 244 366 C 244 378, 234 388, 222 388 L 22 388 C 10 388, 0 378, 0 366 Z" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+    <!-- Inner moss green artwork -->
+    <path d="M 14 114 C 14 50, 58 14, 122 14 C 186 14, 230 50, 230 114 L 230 356 C 230 365, 222 372, 214 372 L 30 372 C 22 372, 14 365, 14 356 Z" fill="#354F3B"/>
+    <!-- Decorative inner line -->
+    <path d="M 24 116 C 24 58, 64 24, 122 24 C 180 24, 220 58, 220 116 L 220 350 C 220 356, 215 362, 208 362 L 36 362 C 29 362, 24 356, 24 350 Z" fill="none" stroke="#9DB3A1" stroke-width="1"/>
+
+    <!-- Minimal tea leaf icon -->
+    <path d="M 122 68 C 146 84, 146 116, 122 132 C 98 116, 98 84, 122 68 Z" fill="none" stroke="#E6EEE8" stroke-width="1.8"/>
+    <line x1="122" y1="74" x2="122" y2="132" stroke="#E6EEE8" stroke-width="1.2"/>
+
+    <text x="122" y="176" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="25" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.1em">TIỆM TRÀ LÁ</text>
+    <text x="122" y="200" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.5" fill="#C7D9CA" text-anchor="middle" letter-spacing="0.22em">OOLONG CẦU ĐẤT</text>
+
+    <line x1="56" y1="226" x2="188" y2="226" stroke="#6E8C75" stroke-width="1"/>
+    <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="9" fill="#E6EEE8" text-anchor="middle">
+      <text x="122" y="254">THU HOẠCH: VỤ XUÂN</text>
+      <text x="122" y="274">ĐỘ CAO: 1.650M • HỮU CƠ</text>
+      <text x="122" y="308" font-size="14" font-weight="700" fill="#FFFFFF">100G NET</text>
+      <text x="122" y="336" font-size="8" fill="#A8C0AC" letter-spacing="0.14em">DECAL NHỰA PVC MỜ</text>
+    </g>
+  </g>
+
+  <!-- Secondary Round Seal Sticker (Top Right) -->
+  <g filter="url(#decalShadow)" transform="translate(454, 118)">
+    <circle cx="106" cy="106" r="106" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+    <circle cx="106" cy="106" r="94" fill="#F7F5F0" stroke="#354F3B" stroke-width="2.5"/>
+    <circle cx="106" cy="106" r="82" fill="none" stroke="#354F3B" stroke-width="0.9" stroke-dasharray="3 3"/>
+    <g text-anchor="middle">
+      <text x="106" y="78" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9" fill="#354F3B" letter-spacing="0.24em">TEM NIÊM PHONG</text>
+      <text x="106" y="114" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="22" fill="#18181B" letter-spacing="0.06em">TRÀ LÁ</text>
+      <text x="106" y="138" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#52525B">Ø 45 mm • BẾ TRÒN</text>
+      <rect x="66" y="152" width="80" height="18" fill="#354F3B"/>
+      <text x="106" y="164" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8.5" fill="#FFFFFF" letter-spacing="0.14em">100% THUẦN</text>
+    </g>
+  </g>
+
+  <!-- Tertiary Rectangular Batch Sticker (Bottom Right) -->
+  <g filter="url(#decalShadow)" transform="translate(426, 366)">
+    <rect width="276" height="120" rx="10" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+    <rect x="12" y="12" width="252" height="96" rx="5" fill="none" stroke="#18181B" stroke-width="1.2"/>
+    <rect x="12" y="12" width="76" height="96" rx="4" fill="#354F3B"/>
+    <text x="50" y="54" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#C7D9CA" text-anchor="middle">LOT</text>
+    <text x="50" y="74" font-family="JetBrains Mono, ui-monospace, monospace" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">#26A</text>
+    <g font-family="JetBrains Mono, ui-monospace, monospace" fill="#18181B">
+      <text x="104" y="42" font-size="11" font-weight="700">TRÀ ĐEN CỔ THỤ</text>
+      <text x="104" y="62" font-size="9" fill="#52525B">KT: 75 × 32 mm • Bo góc R3</text>
+      <text x="104" y="80" font-size="9" fill="#52525B">Cán màng mờ • Không rách</text>
+      <text x="104" y="96" font-size="8.5" fill="#354F3B" font-weight="600">NSX: 12/2026 • HSD: 18 THÁNG</text>
+    </g>
+  </g>
+
+  <!-- Technical info footer -->
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="9" fill="#52525B">
+    <text x="32" y="556">DECAL NHỰA TRẮNG PVC • MỰC KHÁNG NƯỚC UV/ECO-SOLVENT</text>
+    <text x="768" y="556" text-anchor="end">ĐƯỜNG BẾ DEMI CHÍNH XÁC ±0.1mm</text>
+  </g>
+</svg>

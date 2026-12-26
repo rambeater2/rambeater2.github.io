@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#F2EFE8"/>
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#71717A" letter-spacing="0.08em">
+    <text x="32" y="34">FIG. 01C — CHI TIẾT GIẤY &amp; GIA CÔNG ÉP KIM</text>
+    <text x="768" y="34" text-anchor="end">MACRO • IVORY 300GSM</text>
+    <line x1="32" y1="44" x2="768" y2="44" stroke="#D5D1C7" stroke-width="1"/>
+  </g>
+
+  <!-- Large Paper Swatch Card -->
+  <g transform="translate(88, 92)">
+    <rect x="10" y="14" width="380" height="416" fill="#18181B" opacity="0.07"/>
+    <rect width="380" height="416" fill="#FCFBF7" stroke="#DCD9D0" stroke-width="1"/>
+    <!-- Green band -->
+    <rect x="0" y="296" width="380" height="120" fill="#354F3B"/>
+    <!-- Macro Eyelet & Cotton cord -->
+    <path d="M 190 96 C 190 22, 330 22, 330 96" fill="none" stroke="#354F3B" stroke-width="20" stroke-linecap="round"/>
+    <path d="M 190 96 C 190 22, 330 22, 330 96" fill="none" stroke="#4F7157" stroke-width="4" stroke-dasharray="7 8" opacity="0.65"/>
+    <circle cx="190" cy="96" r="18" fill="#1E2D21" stroke="#C5A059" stroke-width="5"/>
+    <circle cx="330" cy="96" r="18" fill="#1E2D21" stroke="#C5A059" stroke-width="5"/>
+    <!-- Foil Stamping Emblem Close-Up -->
+    <text x="40" y="218" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="44" letter-spacing="0.18em" fill="#354F3B">MỘC AN</text>
+    <text x="42" y="250" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" letter-spacing="0.28em" fill="#B8954B">FOIL STAMPING • MATT GOLD</text>
+    <text x="40" y="346" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" fill="#E6EEE8" letter-spacing="0.14em">C72 M38 Y78 K32</text>
+    <text x="40" y="370" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" fill="#B7C8BA">Giấy Ivory 300gsm • Cán màng mờ 1 mặt</text>
+  </g>
+
+  <!-- Right Spec Callout Stack -->
+  <g transform="translate(506, 114)" font-family="JetBrains Mono, ui-monospace, monospace">
+    <rect width="234" height="84" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+    <text x="16" y="26" font-size="9" fill="#354F3B" font-weight="700">01 / GIẤY MỸ THUẬT</text>
+    <text x="16" y="48" font-size="13" fill="#18181B" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Ivory 300 gsm</text>
+    <text x="16" y="68" font-size="9" fill="#71717A">Độ cứng cao, ăn mực mịn</text>
+
+    <g transform="translate(0, 102)">
+      <rect width="234" height="84" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+      <text x="16" y="26" font-size="9" fill="#354F3B" font-weight="700">02 / GIA CÔNG BỀ MẶT</text>
+      <text x="16" y="48" font-size="13" fill="#18181B" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Cán mờ + Ép kim vàng</text>
+      <text x="16" y="68" font-size="9" fill="#71717A">Khuôn kẽm CNC sắc nét</text>
+    </g>
+
+    <g transform="translate(0, 204)">
+      <rect width="234" height="84" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+      <text x="16" y="26" font-size="9" fill="#354F3B" font-weight="700">03 / KHOEN &amp; QUAI XÁCH</text>
+      <text x="16" y="48" font-size="13" fill="#18181B" font-family="Plus Jakarta Sans, sans-serif" font-weight="700">Dây dù dệt tròn Ø5mm</text>
+      <text x="16" y="68" font-size="9" fill="#71717A">Nhuộm đồng màu xanh rêu</text>
+    </g>
+
+    <g transform="translate(0, 306)">
+      <rect width="234" height="62" fill="#354F3B"/>
+      <text x="16" y="27" font-size="9" fill="#CBE0CF">TRẠNG THÁI FILE</text>
+      <text x="16" y="46" font-size="12" fill="#FFFFFF" font-weight="700">● PRINT-READY PDF/X-4</text>
+    </g>
+  </g>
+</svg>

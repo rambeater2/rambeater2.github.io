@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#ECE7DE"/>
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#52525B" letter-spacing="0.08em">
+    <text x="32" y="34">FIG. 02C — BẢNG MÀU PHA &amp; KẾT CẤU GIẤY KRAFT</text>
+    <text x="768" y="34" text-anchor="end">PANTONE 5545 U / KRAFT 280GSM</text>
+    <line x1="32" y1="44" x2="768" y2="44" stroke="#C7C0B3" stroke-width="1"/>
+  </g>
+
+  <!-- Ink Drawdown Swatch Fan -->
+  <g transform="translate(86, 108)">
+    <rect width="190" height="390" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+    <rect width="190" height="250" fill="#354F3B"/>
+    <g transform="translate(18, 282)" font-family="JetBrains Mono, ui-monospace, monospace">
+      <text font-size="11" font-weight="700" fill="#18181B">XANH RÊU ĐẬM</text>
+      <text y="22" font-size="10" fill="#52525B">C72 M38 Y78 K32</text>
+      <text y="42" font-size="9.5" fill="#354F3B">Pantone 5545 U</text>
+      <text y="72" font-size="9" fill="#71717A">Tối ưu trên nền Kraft</text>
+      <text y="86" font-size="9" fill="#71717A">Tăng +10% mực đen</text>
+    </g>
+  </g>
+
+  <g transform="translate(305, 108)">
+    <rect width="190" height="390" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+    <rect width="190" height="250" fill="#C8A57B"/>
+    <g transform="translate(18, 282)" font-family="JetBrains Mono, ui-monospace, monospace">
+      <text font-size="11" font-weight="700" fill="#18181B">NỀN KRAFT NHẬT</text>
+      <text y="22" font-size="10" fill="#52525B">280 gsm Uncoated</text>
+      <text y="42" font-size="9.5" fill="#8A6B46">Sớ giấy dài chịu lực</text>
+      <text y="72" font-size="9" fill="#71717A">Không cán màng</text>
+      <text y="86" font-size="9" fill="#71717A">Thân thiện tái chế</text>
+    </g>
+  </g>
+
+  <g transform="translate(524, 108)">
+    <rect width="190" height="390" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+    <rect width="190" height="250" fill="#1F2421"/>
+    <g transform="translate(18, 282)" font-family="JetBrains Mono, ui-monospace, monospace">
+      <text font-size="11" font-weight="700" fill="#18181B">ĐEN MỰC IN</text>
+      <text y="22" font-size="10" fill="#52525B">C0 M0 Y0 K100</text>
+      <text y="42" font-size="9.5" fill="#18181B">Overprint Black</text>
+      <text y="72" font-size="9" fill="#71717A">Tránh lệch chồng màu</text>
+      <text y="86" font-size="9" fill="#71717A">Cho chữ nhỏ &lt; 8pt</text>
+    </g>
+  </g>
+</svg>

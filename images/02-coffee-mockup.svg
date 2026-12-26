@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="bg02" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ECE7DE"/>
+      <stop offset="100%" stop-color="#DDD6C9"/>
+    </linearGradient>
+    <linearGradient id="kraftFront" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#C8A57B"/>
+      <stop offset="100%" stop-color="#B89266"/>
+    </linearGradient>
+    <linearGradient id="kraftSide" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9E7C54"/>
+      <stop offset="100%" stop-color="#8A6B46"/>
+    </linearGradient>
+    <filter id="shadow02" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="12"/>
+      <feOffset dx="8" dy="16"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.2"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg02)"/>
+  <line x1="0" y1="476" x2="800" y2="476" stroke="#C9C1B2" stroke-width="1"/>
+  <rect x="0" y="476" width="800" height="124" fill="#E0D9CD" opacity="0.7"/>
+
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#52525B" letter-spacing="0.08em">
+    <text x="32" y="34">FIG. 02A — BỘ TÚI &amp; HỘP QUÀ CÀ PHÊ</text>
+    <text x="768" y="34" text-anchor="end">KRAFT NÂU 280GSM / IN OFFSET</text>
+    <line x1="32" y1="44" x2="768" y2="44" stroke="#C7C0B3" stroke-width="1"/>
+  </g>
+
+  <ellipse cx="405" cy="494" rx="250" ry="22" fill="#18181B" opacity="0.12"/>
+
+  <!-- Left: Kraft Paper Gift Bag -->
+  <g filter="url(#shadow02)" transform="translate(155, 132)">
+    <!-- Back handle -->
+    <path d="M 70 28 C 70 -38, 174 -38, 174 28" fill="none" stroke="#1E2C21" stroke-width="6"/>
+    <!-- Interior rim -->
+    <polygon points="14,16 218,16 266,34 62,34" fill="#7D5E3A"/>
+    <!-- Side gusset -->
+    <polygon points="218,16 266,34 266,356 218,342" fill="url(#kraftSide)"/>
+    <line x1="242" y1="25" x2="242" y2="349" stroke="#785A38" stroke-width="1.2"/>
+    <!-- Front face -->
+    <rect x="0" y="34" width="218" height="308" fill="url(#kraftFront)"/>
+    <!-- Flat cotton ribbon handle -->
+    <path d="M 60 66 C 60 -12, 158 -12, 158 66" fill="none" stroke="#354F3B" stroke-width="11" stroke-linecap="butt"/>
+    <rect x="52" y="60" width="16" height="10" fill="#233628"/>
+    <rect x="150" y="60" width="16" height="10" fill="#233628"/>
+    <!-- Swiss Printed Belly Band Label -->
+    <rect x="20" y="128" width="178" height="154" fill="#F7F5F0"/>
+    <rect x="20" y="128" width="178" height="34" fill="#354F3B"/>
+    <text x="109" y="150" font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.5" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.18em">SINGLE ORIGIN</text>
+    <text x="109" y="198" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="22" fill="#18181B" text-anchor="middle" letter-spacing="0.06em">ĐÀ LẠT</text>
+    <text x="109" y="218" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" font-size="13" fill="#354F3B" text-anchor="middle" letter-spacing="0.16em">ROASTERY</text>
+    <line x1="42" y1="234" x2="176" y2="234" stroke="#DCD9D0" stroke-width="1"/>
+    <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="8" fill="#52525B">
+      <text x="36" y="254">ALT: 1,500M</text>
+      <text x="182" y="254" text-anchor="end">WASHED</text>
+      <text x="109" y="270" text-anchor="middle" fill="#18181B" font-weight="600">NET WT. 250G × 2</text>
+    </g>
+    <!-- Bottom ink strip -->
+    <rect x="0" y="328" width="218" height="14" fill="#233628"/>
+  </g>
+
+  <!-- Right: Rigid Coffee Box -->
+  <g filter="url(#shadow02)" transform="translate(462, 232)">
+    <!-- Side depth -->
+    <polygon points="154,0 202,22 202,256 154,242" fill="#233628"/>
+    <!-- Front face -->
+    <rect x="0" y="0" width="154" height="242" fill="#354F3B"/>
+    <!-- White label sticker -->
+    <rect x="16" y="30" width="122" height="172" fill="#F7F5F0"/>
+    <circle cx="77" cy="70" r="18" fill="none" stroke="#354F3B" stroke-width="2"/>
+    <line x1="65" y1="70" x2="89" y2="70" stroke="#B8954B" stroke-width="2"/>
+    <text x="77" y="114" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="16" fill="#18181B" text-anchor="middle">CẦU ĐẤT</text>
+    <text x="77" y="132" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8.5" fill="#354F3B" text-anchor="middle" letter-spacing="0.12em">BOURBON ARABICA</text>
+    <line x1="32" y1="146" x2="122" y2="146" stroke="#DCD9D0" stroke-width="1"/>
+    <text x="77" y="166" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8" fill="#52525B" text-anchor="middle">ROAST: MEDIUM</text>
+    <text x="77" y="182" font-family="JetBrains Mono, ui-monospace, monospace" font-size="8" fill="#52525B" text-anchor="middle">250G / WHOLE BEAN</text>
+  </g>
+
+  <!-- Spec Footer Badge -->
+  <g transform="translate(32, 514)">
+    <rect width="194" height="54" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+    <rect x="10" y="10" width="18" height="34" fill="#C8A57B"/>
+    <rect x="31" y="10" width="18" height="34" fill="#354F3B"/>
+    <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="8.5" fill="#18181B">
+      <text x="58" y="24" font-weight="600">2 MÀU PHA PANTONE</text>
+      <text x="58" y="38" fill="#71717A">Kraft Nhật 280gsm</text>
+    </g>
+  </g>
+
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="9" fill="#52525B" text-anchor="end">
+    <text x="768" y="538">200 × 280 × 90 mm</text>
+    <text x="768" y="553" fill="#71717A">Quai ruy-băng cotton • Bế dán máy</text>
+  </g>
+</svg>

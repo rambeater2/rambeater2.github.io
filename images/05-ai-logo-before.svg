@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <filter id="pixelBlur">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+    <pattern id="jpegBlock" width="16" height="16" patternUnits="userSpaceOnUse">
+      <rect width="16" height="16" fill="none" stroke="#B5B2A8" stroke-width="0.6" opacity="0.55"/>
+    </pattern>
+  </defs>
+
+  <!-- Dirty Compressed Gray Background -->
+  <rect width="800" height="600" fill="#DFDDD5"/>
+  <rect width="800" height="600" fill="url(#jpegBlock)"/>
+
+  <!-- Header Warning Bar -->
+  <rect x="28" y="24" width="220" height="30" fill="#D92D20"/>
+  <text x="42" y="43" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="700" fill="#FFFFFF" letter-spacing="0.06em">BEFORE • FILE GỐC 72 DPI</text>
+
+  <text x="772" y="43" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#991B1B" text-anchor="end">JPEG NÉN • RGB • VỠ NÉT</text>
+
+  <!-- Artifact patches simulating dirty scan / JPEG compression -->
+  <rect x="190" y="130" width="420" height="320" fill="#CBC8BF" opacity="0.65"/>
+  <rect x="220" y="150" width="360" height="280" fill="#D6D3CB" opacity="0.8"/>
+
+  <!-- Blurry, pixelated, jagged logo -->
+  <g transform="translate(400, 290)" filter="url(#pixelBlur)" opacity="0.85">
+    <polygon points="0,-108 98,-50 98,50 0,108 -98,50 -98,-50" fill="none" stroke="#4D544E" stroke-width="11"/>
+    <path d="M -52 28 L -18 -46 L 14 14 L 34 -22 L 58 28 Z" fill="#4D544E"/>
+    <circle cx="0" cy="-64" r="10" fill="#8C7444"/>
+    <text y="62" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="38" fill="#3F423E" text-anchor="middle" letter-spacing="0.14em">SƠN HÀ</text>
+    <text y="84" font-family="JetBrains Mono, monospace" font-size="11" fill="#5A5A56" text-anchor="middle" letter-spacing="0.2em">HERITAGE CRAFT</text>
+  </g>
+
+  <!-- Visible stair-stepped pixel blocks around emblem edge to emphasize low-res -->
+  <g fill="#5C5F5B" opacity="0.35">
+    <rect x="304" y="182" width="12" height="12"/>
+    <rect x="316" y="176" width="12" height="12"/>
+    <rect x="472" y="182" width="12" height="12"/>
+    <rect x="484" y="194" width="12" height="12"/>
+    <rect x="292" y="340" width="12" height="12"/>
+    <rect x="496" y="328" width="12" height="12"/>
+    <rect x="352" y="388" width="16" height="10"/>
+    <rect x="434" y="388" width="16" height="10"/>
+  </g>
+
+  <!-- Error Warning Callouts -->
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.5" fill="#991B1B">
+    <rect x="32" y="514" width="320" height="58" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+    <text x="48" y="538" font-weight="700">✕ 320 × 240 px (Không đủ chuẩn in)</text>
+    <text x="48" y="556" fill="#7F1D1D">• Nền xám bẩn, viền răng cưa, không tách nền</text>
+  </g>
+</svg>

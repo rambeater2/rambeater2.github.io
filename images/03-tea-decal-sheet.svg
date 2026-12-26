@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#ECEAE3"/>
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#52525B" letter-spacing="0.06em">
+    <text x="28" y="30" font-weight="700" fill="#354F3B">FIG. 03B — DÀN BÌNH BÀI BẾ DEMI KHỔ A3+ (320 × 450 mm)</text>
+    <text x="772" y="30" text-anchor="end">24 TEM / TỜ • BÙ XÉN +1.5mm</text>
+    <line x1="28" y1="40" x2="772" y2="40" stroke="#D5D1C7" stroke-width="1"/>
+  </g>
+
+  <!-- Sheet Paper A3+ -->
+  <g transform="translate(88, 66)">
+    <rect x="6" y="8" width="624" height="456" fill="#18181B" opacity="0.08"/>
+    <rect width="624" height="456" fill="#FFFFFF" stroke="#DCD9D0" stroke-width="1"/>
+
+    <!-- 4 Optical Registration Marks (Bo-mắt đọc máy bế Graphtec/Mimaki) -->
+    <g stroke="#18181B" stroke-width="2.6" fill="none">
+      <!-- Top Left -->
+      <path d="M 18 36 L 18 18 L 36 18"/>
+      <!-- Top Right -->
+      <path d="M 588 18 L 606 18 L 606 36"/>
+      <!-- Bottom Left -->
+      <path d="M 18 420 L 18 438 L 36 438"/>
+      <!-- Bottom Right -->
+      <path d="M 588 438 L 606 438 L 606 420"/>
+    </g>
+
+    <!-- Label Grid: 6 cols × 4 rows -->
+    <g id="labels">
+      <!-- Row 1 -->
+      <g transform="translate(46, 46)">
+        <g transform="translate(0,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(90,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(180,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(270,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(360,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(450,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+      </g>
+      <!-- Row 2 -->
+      <g transform="translate(46, 140)">
+        <g transform="translate(0,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(90,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(180,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(270,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(360,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+        <g transform="translate(450,0)"><rect width="78" height="82" rx="18" fill="#E6EEE8" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="13" fill="#354F3B"/><text x="39" y="45" font-family="JetBrains Mono, monospace" font-size="8" fill="#FFF" text-anchor="middle">TRÀ LÁ</text></g>
+      </g>
+      <!-- Row 3 -->
+      <g transform="translate(46, 234)">
+        <g transform="translate(0,0)"><circle cx="39" cy="41" r="37" fill="#F7F5F0" stroke="#D92D20" stroke-width="1.2"/><circle cx="39" cy="41" r="30" fill="none" stroke="#354F3B" stroke-width="1.5"/><text x="39" y="44" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#18181B" text-anchor="middle">Ø45</text></g>
+        <g transform="translate(90,0)"><circle cx="39" cy="41" r="37" fill="#F7F5F0" stroke="#D92D20" stroke-width="1.2"/><circle cx="39" cy="41" r="30" fill="none" stroke="#354F3B" stroke-width="1.5"/><text x="39" y="44" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#18181B" text-anchor="middle">Ø45</text></g>
+        <g transform="translate(180,0)"><circle cx="39" cy="41" r="37" fill="#F7F5F0" stroke="#D92D20" stroke-width="1.2"/><circle cx="39" cy="41" r="30" fill="none" stroke="#354F3B" stroke-width="1.5"/><text x="39" y="44" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#18181B" text-anchor="middle">Ø45</text></g>
+        <g transform="translate(270,0)"><circle cx="39" cy="41" r="37" fill="#F7F5F0" stroke="#D92D20" stroke-width="1.2"/><circle cx="39" cy="41" r="30" fill="none" stroke="#354F3B" stroke-width="1.5"/><text x="39" y="44" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#18181B" text-anchor="middle">Ø45</text></g>
+        <g transform="translate(360,0)"><circle cx="39" cy="41" r="37" fill="#F7F5F0" stroke="#D92D20" stroke-width="1.2"/><circle cx="39" cy="41" r="30" fill="none" stroke="#354F3B" stroke-width="1.5"/><text x="39" y="44" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#18181B" text-anchor="middle">Ø45</text></g>
+        <g transform="translate(450,0)"><circle cx="39" cy="41" r="37" fill="#F7F5F0" stroke="#D92D20" stroke-width="1.2"/><circle cx="39" cy="41" r="30" fill="none" stroke="#354F3B" stroke-width="1.5"/><text x="39" y="44" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#18181B" text-anchor="middle">Ø45</text></g>
+      </g>
+      <!-- Row 4 -->
+      <g transform="translate(46, 328)">
+        <g transform="translate(0,0)"><rect width="78" height="82" rx="6" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="3" fill="none" stroke="#18181B" stroke-width="1"/><rect x="8" y="8" width="62" height="18" fill="#354F3B"/><text x="39" y="52" font-family="JetBrains Mono, monospace" font-size="7" fill="#52525B" text-anchor="middle">LOT #26A</text></g>
+        <g transform="translate(90,0)"><rect width="78" height="82" rx="6" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="3" fill="none" stroke="#18181B" stroke-width="1"/><rect x="8" y="8" width="62" height="18" fill="#354F3B"/><text x="39" y="52" font-family="JetBrains Mono, monospace" font-size="7" fill="#52525B" text-anchor="middle">LOT #26A</text></g>
+        <g transform="translate(180,0)"><rect width="78" height="82" rx="6" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="3" fill="none" stroke="#18181B" stroke-width="1"/><rect x="8" y="8" width="62" height="18" fill="#354F3B"/><text x="39" y="52" font-family="JetBrains Mono, monospace" font-size="7" fill="#52525B" text-anchor="middle">LOT #26A</text></g>
+        <g transform="translate(270,0)"><rect width="78" height="82" rx="6" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="3" fill="none" stroke="#18181B" stroke-width="1"/><rect x="8" y="8" width="62" height="18" fill="#354F3B"/><text x="39" y="52" font-family="JetBrains Mono, monospace" font-size="7" fill="#52525B" text-anchor="middle">LOT #26A</text></g>
+        <g transform="translate(360,0)"><rect width="78" height="82" rx="6" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="3" fill="none" stroke="#18181B" stroke-width="1"/><rect x="8" y="8" width="62" height="18" fill="#354F3B"/><text x="39" y="52" font-family="JetBrains Mono, monospace" font-size="7" fill="#52525B" text-anchor="middle">LOT #26A</text></g>
+        <g transform="translate(450,0)"><rect width="78" height="82" rx="6" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.2"/><rect x="8" y="8" width="62" height="66" rx="3" fill="none" stroke="#18181B" stroke-width="1"/><rect x="8" y="8" width="62" height="18" fill="#354F3B"/><text x="39" y="52" font-family="JetBrains Mono, monospace" font-size="7" fill="#52525B" text-anchor="middle">LOT #26A</text></g>
+      </g>
+    </g>
+
+    <!-- Bottom Registration & CMYK Strip -->
+    <g transform="translate(216, 434)">
+      <rect x="0" y="0" width="12" height="10" fill="#00AEEF"/>
+      <rect x="14" y="0" width="12" height="10" fill="#EC008C"/>
+      <rect x="28" y="0" width="12" height="10" fill="#FFF200"/>
+      <rect x="42" y="0" width="12" height="10" fill="#18181B"/>
+      <rect x="56" y="0" width="12" height="10" fill="#354F3B"/>
+      <text x="80" y="8" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#52525B">OPTICAL MARK • GRAPHTEC / MIMAKI</text>
+    </g>
+  </g>
+
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="9" fill="#52525B">
+    <text x="28" y="562"><tspan fill="#D92D20" font-weight="700">──</tspan> Layer CutContour (Spot Color bế demi)</text>
+    <text x="772" y="562" text-anchor="end">Tối ưu 88% diện tích giấy • Giảm hao hụt</text>
+  </g>
+</svg>

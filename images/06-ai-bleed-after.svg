@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#FFFFFF"/>
+
+  <text x="28" y="43" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#354F3B" font-weight="600">FOGRA39 CMYK • ĐÃ KHỬ MOIRÉ • +3mm BLEED</text>
+  <rect x="526" y="24" width="246" height="30" fill="#354F3B"/>
+  <text x="649" y="43" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle" letter-spacing="0.06em">AFTER • AI OUTPAINT BLEED</text>
+
+  <!-- Artwork WITH FULL SEAMLESS +3mm BLEED EXTENDED -->
+  <g transform="translate(150, 96)">
+    <!-- Outpainted Bleed Extension (26px visual representing 3mm) -->
+    <rect x="-26" y="-26" width="552" height="440" fill="#354F3B"/>
+    <!-- Seamless extended hill/sun shapes inside bleed -->
+    <circle cx="380" cy="145" r="112" fill="#C9A86A" opacity="0.88"/>
+    <path d="M -26 414 L 40 388 C 100 220, 260 190, 320 388 L 320 414 Z" fill="#233628"/>
+    <path d="M 220 414 L 220 388 C 280 250, 420 220, 490 388 L 526 388 L 526 414 Z" fill="#18271C"/>
+    <!-- Sharp Crisp Typography inside safe zone -->
+    <text x="36" y="78" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="40" fill="#F7F5F0">MÙA XUÂN</text>
+    <text x="38" y="106" font-family="JetBrains Mono, monospace" font-size="11" fill="#D5E3D7" letter-spacing="0.2em">EDITION 2026</text>
+
+    <!-- Bleed Label -->
+    <text x="250" y="-8" font-family="JetBrains Mono, monospace" font-size="9" fill="#D5E3D7" text-anchor="middle" font-weight="700">✓ VÙNG TRÀN LỀ +3mm MỞ RỘNG BẰNG AI (AN TOÀN XÉN)</text>
+
+    <!-- Exact Trim Line (Dashed White) -->
+    <rect width="500" height="388" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="5 4" opacity="0.9"/>
+
+    <!-- Professional Printer Crop Marks at all 4 Corners -->
+    <g stroke="#18181B" stroke-width="1.4" fill="none">
+      <!-- Top Left -->
+      <line x1="-42" y1="0" x2="-12" y2="0"/>
+      <line x1="0" y1="-42" x2="0" y2="-12"/>
+      <!-- Top Right -->
+      <line x1="512" y1="0" x2="542" y2="0"/>
+      <line x1="500" y1="-42" x2="500" y2="-12"/>
+      <!-- Bottom Left -->
+      <line x1="-42" y1="388" x2="-12" y2="388"/>
+      <line x1="0" y1="400" x2="0" y2="430"/>
+      <!-- Bottom Right -->
+      <line x1="512" y1="388" x2="542" y2="388"/>
+      <line x1="500" y1="400" x2="500" y2="430"/>
+    </g>
+  </g>
+
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.5" fill="#233628">
+    <rect x="434" y="532" width="338" height="44" fill="#E6EEE8" stroke="#9BB3A0" stroke-width="1"/>
+    <text x="450" y="558" font-weight="700">✓ Sạch nhiễu • Màu cân bằng chuẩn máy Offset</text>
+  </g>
+</svg>

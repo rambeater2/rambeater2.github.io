@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <pattern id="moire" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(22)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#000000" stroke-width="1.2" opacity="0.1"/>
+      <line x1="0" y1="0" x2="7" y2="0" stroke="#000000" stroke-width="0.9" opacity="0.08"/>
+    </pattern>
+    <filter id="dullRGB">
+      <feGaussianBlur stdDeviation="0.9"/>
+    </filter>
+  </defs>
+
+  <!-- White empty space showing MISSING BLEED -->
+  <rect width="800" height="600" fill="#F2F0EB"/>
+
+  <!-- Header Warning -->
+  <rect x="28" y="24" width="234" height="30" fill="#D92D20"/>
+  <text x="42" y="43" font-family="JetBrains Mono, ui-monospace, monospace" font-size="11" font-weight="700" fill="#FFFFFF" letter-spacing="0.06em">BEFORE • THIẾU TRÀN LỀ</text>
+
+  <text x="772" y="43" font-family="JetBrains Mono, ui-monospace, monospace" font-size="10" fill="#991B1B" text-anchor="end">MOIRÉ • SAI MÀU RGB • 0mm BLEED</text>
+
+  <!-- Artwork tightly cropped inside trim box (no bleed!) -->
+  <g transform="translate(150, 96)">
+    <!-- Empty danger zone outside trim line -->
+    <rect x="-26" y="-26" width="552" height="440" fill="#FEE2E2" stroke="#D92D20" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="250" y="-8" font-family="JetBrains Mono, monospace" font-size="9" fill="#B91C1C" text-anchor="middle" font-weight="700">⚠ LỖI: THIẾU BLEED +3mm (HỞ VIỀN TRẮNG KHI XÉN)</text>
+
+    <!-- Actual artwork clipped sharply to trim box -->
+    <rect width="500" height="388" fill="#5D6D5F" filter="url(#dullRGB)"/>
+    <!-- Abstract botanical poster shapes -->
+    <circle cx="380" cy="145" r="105" fill="#9FA187" opacity="0.65"/>
+    <path d="M 40 388 C 100 220, 260 190, 320 388 Z" fill="#3D4A3F"/>
+    <path d="M 220 388 C 280 250, 420 220, 490 388 Z" fill="#2F3B31"/>
+    <text x="36" y="78" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="40" fill="#EAEBE6">MÙA XUÂN</text>
+    <text x="38" y="106" font-family="JetBrains Mono, monospace" font-size="11" fill="#D4D6CE" letter-spacing="0.2em">EDITION 2026</text>
+
+    <!-- Heavy moiré overlay -->
+    <rect width="500" height="388" fill="url(#moire)"/>
+
+    <!-- Trim border cutting right on edge -->
+    <rect width="500" height="388" fill="none" stroke="#18181B" stroke-width="1.5"/>
+  </g>
+
+  <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="9.5" fill="#991B1B">
+    <rect x="32" y="532" width="330" height="44" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1"/>
+    <text x="48" y="558" font-weight="700">✕ Sọc Moiré • Dễ lộ viền trắng khi dao xén lệch</text>
+  </g>
+</svg>
