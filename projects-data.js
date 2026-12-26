@@ -1,148 +1,173 @@
 /**
  * ============================================================================
- * FILE DỮ LIỆU PORTFOLIO SHOWCASE — DỄ TỰ SỬA (KHÔNG CẦN BIẾT CODE)
+ * DỮ LIỆU PORTFOLIO — DỄ TỰ SỬA (KHÔNG CẦN BIẾT CODE)
  * ============================================================================
- * HƯỚNG DẪN NHANH:
- * 1. Thay ảnh dự án:
- *    - Chép file ảnh (.jpg, .png, .webp hoặc .svg) vào thư mục `images/`
- *    - Sau đó đổi tên file ở dòng `images: [ "./images/..." ]` bên dưới.
- *    - Ảnh ĐẦU TIÊN trong mảng `images` sẽ tự động làm ảnh đại diện trên thẻ dự án.
+ * CÁCH THAY ẢNH: chép file ảnh (.jpg .png .webp .svg) vào thư mục `images/`,
+ * rồi đổi tên file trong đường dẫn `"./images/ten-file.jpg"` ở dự án tương ứng.
+ * Luôn dùng đường dẫn tương đối bắt đầu bằng `./images/`.
  *
- * 2. Sửa thông tin liên hệ:
- *    - Chỉnh trong khối `PROFILE_DATA` ngay bên dưới (email, Zalo, Facebook, Behance).
+ * THÊM DỰ ÁN MỚI: sao chép 1 khối `{ ... }` bên dưới, dán xuống cuối danh sách
+ * và đổi nội dung. Mỗi dự án có `viewerType` quyết định trình xem khi bấm vào:
  *
- * 3. Thêm dự án mới:
- *    - Sao chép 1 khối `{ ... }` trong `PROJECTS_DATA`, dán xuống dưới cùng
- *      và đổi `id`, `code`, `category`, `title`, `summary`, `description`, `tags`, `images`.
+ * ┌─ viewerType: "flipbook"  → MENU & CATALOGUE NHIỀU TRANG (category: "menu")
+ * │    pages: [ "./images/trang-1.jpg", "./images/trang-2.jpg", ... ]
+ * │      - Thứ tự: trang 1 = bìa trước, trang cuối = bìa sau.
+ * │      - Nên dùng số trang CHẴN (6, 8, 10...). Tỉ lệ trang khuyên dùng 5:7.
+ * │    pageRatio: 5/7  (rộng/cao của 1 trang — đổi nếu ảnh của bạn khác tỉ lệ)
+ * │
+ * ├─ viewerType: "3d-packaging" → TÚI GIẤY & HỘP 3D (category: "3d")
+ * │    model: {
+ * │      shape: "bag" | "box",       // "bag" = túi giấy có quai; "box" = hộp
+ * │      size: [rộng, cao, sâu],     // kích thước thật, đơn vị cm
+ * │      color: "#E6D9BC",           // màu giấy các mặt không có ảnh (đáy, trong túi)
+ * │      faces: {
+ * │        front: "./images/..",     // mặt trước  (tỉ lệ rộng : cao)
+ * │        back:  "./images/..",     // mặt sau
+ * │        side:  "./images/..",     // mặt hông (dùng cho cả 2 hông; tỉ lệ sâu : cao)
+ * │        top:   "./images/..",     // nắp trên (chỉ dùng với "box"; tỉ lệ rộng : sâu)
+ * │      },
+ * │      handleColor: "#2E4A27"      // (tùy chọn) màu quai dây của túi
+ * │    }
+ * │    Ảnh nên cùng tỉ lệ với kích thước thật để không bị méo.
+ * │
+ * ├─ viewerType: "flat-interactive" → BANNER, POSTER, THIẾT KẾ PHẲNG (category: "banner")
+ * │    image: "./images/banner.jpg"
+ * │    (tùy chọn) sizeLabel: "120 x 60 cm"
+ * │
+ * └─ viewerType: "hashtag-scale" → HASHTAG CẦM TAY (category: "hashtag")
+ *      image: "./images/hashtag.png"  // PNG TÁCH NỀN (nền trong suốt)
+ *      widthCm: 40, heightCm: 20      // kích thước THẬT của tấm hashtag (cm)
+ *      handleCm: 18                   // chiều dài cán cầm bên dưới (cm)
+ *      thicknessMm: 5                 // độ dày Formex (mm)
  *
- * 4. Luôn dùng đường dẫn tương đối bắt đầu bằng `./images/` để chạy mượt trên
- *    GitHub Pages, Vercel và Cloudflare Pages.
+ * CÁC TRƯỜNG CHUNG: id (duy nhất), code (mã hiển thị), category, title, summary
+ * (mô tả ngắn trên thẻ), description (mô tả trong cửa sổ chi tiết), tags,
+ * badge (nhãn nhỏ trên thẻ: "3D 360°", "FLIPBOOK"...), cover (ảnh đại diện).
  * ============================================================================
  */
 
 const PROFILE_DATA = {
-  // Tên hiển thị trên Header & Footer
   name: "QUÁCH KHẢI TRUNG",
-  roleTag: "AI PREPRESS & PACKAGING",
+  roleTag: "GRAPHIC & PACKAGING DESIGNER",
   location: "TP.HCM",
-
-  // Email dùng cho nút "Sao chép Email" ở Footer
   email: "quachkhaitrung.print@gmail.com",
-
-  // Link liên hệ nhanh (thay bằng link thật của bạn)
   zaloUrl: "https://zalo.me/0900000000",
-  zaloLabel: "Nhắn Zalo",
   facebookUrl: "https://facebook.com/",
   behanceUrl: "https://behance.net/",
 };
 
-/**
- * DANH SÁCH 6 DỰ ÁN MẪU (THUẦN SHOWCASE HÌNH ẢNH)
- * -----------------------------------------------
- * Giá trị `category` hợp lệ (khớp với thanh lọc):
- *   - "packaging" : Túi giấy & Bao bì
- *   - "decal"     : Decal & Tem nhãn
- *   - "ai"        : Xử lý AI & Chế bản
- *
- * Mỗi dự án chỉ cần:
- *   - id          : mã định danh duy nhất (không dấu, không khoảng trắng)
- *   - code        : nhãn ngắn trên góc thẻ (ví dụ "01 / PACKAGING")
- *   - category    : danh mục lọc ("packaging" | "decal" | "ai")
- *   - title       : tên dự án
- *   - summary     : 1 dòng tóm tắt ngắn hiển thị dưới tên dự án
- *   - description : vài dòng mô tả hiển thị trong cửa sổ xem ảnh lớn (Lightbox)
- *   - tags        : 2–3 nhãn ngắn (mảng chữ)
- *   - images      : danh sách đường dẫn ảnh (ảnh đầu tiên là ảnh bìa)
- */
+// 4 nhóm lọc (cộng thêm "Tất cả"). Đổi chữ ở `label` nếu muốn.
+const CATEGORIES = [
+  { id: "menu", label: "Menu & Catalogue" },
+  { id: "3d", label: "Túi giấy & Hộp 3D" },
+  { id: "banner", label: "Banner & Poster" },
+  { id: "hashtag", label: "Hashtag cầm tay" },
+];
+
 const PROJECTS_DATA = [
   {
-    id: "moc-an-bag",
-    code: "01 / PACKAGING",
-    category: "packaging",
-    title: "Túi Giấy Thời Trang Mộc An Atelier",
-    summary: "Ivory 300gsm • Ép kim vàng mờ • Dây dù cotton",
+    id: "moc-an-menu",
+    code: "01",
+    category: "menu",
+    viewerType: "flipbook",
+    badge: "FLIPBOOK",
+    title: "Menu Mộc Ẩn Kitchen",
+    summary: "Menu 8 trang cho nhà hàng chay — lật như sách thật.",
     description:
-      "Thiết kế cấu trúc và nhận diện túi giấy cho dòng thời trang linen cao cấp Mộc An Atelier. Bề mặt cán mờ kết hợp mực xanh rêu sâu và ép kim vàng mờ sắc nét, tạo cảm giác sang trọng và đồng bộ cùng thẻ tag treo sản phẩm.",
-    tags: ["Ivory 300gsm", "Ép kim vàng mờ", "Cán màng mờ"],
-    images: [
-      "./images/01-moc-an-01.svg",
-      "./images/01-moc-an-02.svg",
-      "./images/01-moc-an-03.svg",
+      "Thực đơn 8 trang in offset trên giấy mỹ thuật. Bố cục thoáng, tông kem & rêu, minh họa lá vẽ vector. Lật trang, phóng to để đọc chi tiết từng món.",
+    tags: ["Menu", "In offset", "Giấy mỹ thuật"],
+    cover: "./images/menu-01.svg",
+    pageRatio: 600 / 840,
+    pages: [
+      "./images/menu-01.svg", "./images/menu-02.svg", "./images/menu-03.svg", "./images/menu-04.svg",
+      "./images/menu-05.svg", "./images/menu-06.svg", "./images/menu-07.svg", "./images/menu-08.svg",
     ],
   },
   {
-    id: "dalat-roastery",
-    code: "02 / PACKAGING",
-    category: "packaging",
-    title: "Bộ Túi & Hộp Quà Cà Phê Đà Lạt Roastery",
-    summary: "Kraft Nhật 280gsm • Hệ màu pha Pantone • Quai ruy-băng",
+    id: "tra-son-bag",
+    code: "02",
+    category: "3d",
+    viewerType: "3d-packaging",
+    badge: "3D 360°",
+    title: "Túi giấy Trà Sơn",
+    summary: "Túi giấy kraft cán mờ, quai dây — xoay 360°.",
     description:
-      "Hệ bao bì quà tặng và hộp cứng cà phê rang xay đặc sản in trên nền giấy Kraft không tráng phủ. Sử dụng 2 màu pha Pantone độ bám cao để chữ và biểu trưng luôn rõ nét, mang tinh thần thủ công mộc mạc của vùng cao nguyên.",
-    tags: ["Kraft 280gsm", "Pantone 5545 U", "Bao bì quà tặng"],
-    images: [
-      "./images/02-dalat-01.svg",
-      "./images/02-dalat-02.svg",
-      "./images/02-dalat-03.svg",
-    ],
+      "Túi giấy 24 × 32 × 10 cm, giấy mỹ thuật cán mờ, quai dây cotton. Kéo để xoay, đổi ánh sáng để xem khối và nếp gấp hông túi.",
+    tags: ["Túi giấy", "Cán mờ", "24×32×10 cm"],
+    cover: "./images/bag-front.svg",
+    model: {
+      shape: "bag",
+      size: [24, 32, 10],
+      color: "#E6D9BC",
+      handleColor: "#2E4A27",
+      faces: { front: "./images/bag-front.svg", back: "./images/bag-back.svg", side: "./images/bag-side.svg" },
+    },
   },
   {
-    id: "tiem-tra-la-decal",
-    code: "03 / DECAL",
-    category: "decal",
-    title: "Bộ Tem Nhãn Decal Chống Thấm Tiệm Trà Lá",
-    summary: "Decal nhựa PVC mờ • Kháng nước 100% • Bế demi A3+",
+    id: "lumina-box",
+    code: "03",
+    category: "3d",
+    viewerType: "3d-packaging",
+    badge: "3D 360°",
+    title: "Hộp Serum Lumina",
+    summary: "Hộp giấy mỹ phẩm 16×22×8 cm — xoay để xem 4 mặt.",
     description:
-      "Thiết kế đồng bộ 3 quy cách tem dán hũ trà gồm tem chính dạng vòm, tem niêm phong nắp tròn Ø45mm và tem thông tin lô sản xuất. Chất liệu decal nhựa PVC cán mờ giúp tem kháng nước, không bong mép khi bảo quản lạnh.",
-    tags: ["Decal PVC mờ", "Kháng nước", "Tem hũ trà"],
-    images: [
-      "./images/03-tea-01.svg",
-      "./images/03-tea-02.svg",
-      "./images/03-tea-03.svg",
-    ],
+      "Hộp serum cao cấp, nền đen ánh rêu, ép kim xanh rêu sáng. Xoay 360° kiểm tra mặt trước, mặt sau (thành phần), hông và nắp.",
+    tags: ["Hộp giấy", "Ép kim", "16×22×8 cm"],
+    cover: "./images/box-front.svg",
+    model: {
+      shape: "box",
+      size: [16, 22, 8],
+      color: "#0C100C",
+      faces: { front: "./images/box-front.svg", back: "./images/box-back.svg", side: "./images/box-side.svg", top: "./images/box-top.svg" },
+    },
   },
   {
-    id: "lam-thao-serum",
-    code: "04 / DECAL",
-    category: "decal",
-    title: "Nhãn Cuộn Chai Serum Mỹ Phẩm Lâm Thảo",
-    summary: "Decal xi bạc mờ • In Flexo UV • Lõi cuộn Ø76mm",
+    id: "xanh-hon-banner",
+    code: "04",
+    category: "banner",
+    viewerType: "flat-interactive",
+    badge: "INTERACTIVE",
+    title: "Banner Grand Opening",
+    summary: "Banner ngang 2:1 — thử cán mờ, cán bóng, hộp đèn.",
     description:
-      "Nhãn quấn tròn cho chai serum thủy tinh hổ phách 30ml với bề mặt xi bạc mờ chống dầu tinh chất. Xử lý lớp mực trắng lót (Spot White) chuẩn xác giúp các chi tiết chữ thành phần siêu nhỏ vẫn sắc nét khi in Flexo UV.",
-    tags: ["Decal xi bạc", "Flexo UV", "Spot White"],
-    images: [
-      "./images/04-serum-01.svg",
-      "./images/04-serum-02.svg",
-      "./images/04-serum-03.svg",
-    ],
+      "Banner khai trương in bạt 120 × 60 cm. Nghiêng chuột để xem bắt sáng, đổi bề mặt gia công và bối cảnh trưng bày.",
+    tags: ["Banner", "In bạt", "120×60 cm"],
+    cover: "./images/banner-01.svg",
+    image: "./images/banner-01.svg",
+    sizeLabel: "120 × 60 cm",
   },
   {
-    id: "ai-logo-restore",
-    code: "05 / AI PREPRESS",
-    category: "ai",
-    title: "Phục Chế & Vector Hóa Logo Chuẩn Ép Kim",
-    summary: "AI Upscale 4× • Đồ nét Bezier • Xuất khuôn CNC",
+    id: "moss-fest-poster",
+    code: "05",
+    category: "banner",
+    viewerType: "flat-interactive",
+    badge: "SCALE MOCKUP",
+    title: "Poster Moss Fest",
+    summary: "Poster A1 lễ hội âm nhạc — mockup khung tường.",
     description:
-      "Từ file ảnh JPEG nén độ phân giải thấp, ứng dụng công cụ AI nâng nét kết hợp vẽ lại toàn bộ đường cong Bezier sạch sẽ. Kết quả đạt độ sắc nét vô cực, sẵn sàng xuất khuôn kẽm CNC ép kim, dập chìm và in lụa.",
-    tags: ["AI Upscale 4×", "Vector Bezier", "Chuẩn ép kim"],
-    images: [
-      "./images/05-ai-logo-01.svg",
-      "./images/05-ai-logo-02.svg",
-      "./images/05-ai-logo-03.svg",
-    ],
+      "Poster A1 (59.4 × 84.1 cm) in couche cán màng. Xem phẳng, trong hộp đèn hoặc treo khung tường có bóng đổ.",
+    tags: ["Poster", "A1", "Couche"],
+    cover: "./images/poster-01.svg",
+    image: "./images/poster-01.svg",
+    sizeLabel: "A1 · 59.4 × 84.1 cm",
   },
   {
-    id: "ai-bleed-outpaint",
-    code: "06 / AI PREPRESS",
-    category: "ai",
-    title: "Mở Rộng Tràn Lề & Chuẩn Hóa Màu Bằng AI",
-    summary: "AI Expand +3mm • Lọc moiré FFT • ISO FOGRA39",
+    id: "tiec-2026-hashtag",
+    code: "06",
+    category: "hashtag",
+    viewerType: "hashtag-scale",
+    badge: "SCALE MOCKUP",
+    title: "Hashtag Tiệc 2026",
+    summary: "Hashtag Formex 5mm cầm tay — xem kích thước thật.",
     description:
-      "Tối ưu ấn phẩm poster và bìa catalog bị cắt sát viền bằng AI Generative Expand để bù tràn lề +3mm liền mạch cả 4 cạnh. Đồng thời khử sọc moiré và cân chỉnh hệ màu CMYK chuẩn ISO Coated FOGRA39 (300 DPI).",
-    tags: ["AI Expand", "FOGRA39", "300 DPI CMYK"],
-    images: [
-      "./images/06-ai-expand-01.svg",
-      "./images/06-ai-expand-02.svg",
-      "./images/06-ai-expand-03.svg",
-    ],
+      "Hashtag cầm tay cắt CNC trên tấm Formex dày 5 mm, in UV trực tiếp. Bật thước đo, đặt cạnh khổ A4 hoặc bóng người cầm để hình dung độ to nhỏ.",
+    tags: ["Formex 5mm", "In UV", "40×20 cm"],
+    cover: "./images/hashtag-01.svg",
+    image: "./images/hashtag-01.svg",
+    widthCm: 40,
+    heightCm: 20,
+    handleCm: 18,
+    thicknessMm: 5,
   },
 ];

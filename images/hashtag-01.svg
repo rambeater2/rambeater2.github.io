@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" width="800" height="400"><defs></defs><g stroke-linejoin="round">
+  <path d="M30 60Q30 30 60 30H740Q770 30 770 60V340Q770 370 740 370H60Q30 370 30 340Z" fill="#fff" stroke="#89B068" stroke-width="14"/></g>
+  <path d="M40 50Q40 40 50 40H750Q760 40 760 50V350Q760 360 750 360H50Q40 360 40 350Z" fill="#14201A"/>
+  <g transform="translate(110 70) skewX(-8)" fill="#89B068"><rect x="40" y="0" width="26" height="150" rx="6"/><rect x="100" y="0" width="26" height="150" rx="6"/><rect x="0" y="40" width="160" height="26" rx="6"/><rect x="0" y="84" width="160" height="26" rx="6"/></g>
+  <text x="330" y="190" font-family="Georgia, 'Times New Roman', serif" font-size="120" fill="#F2E9D6" text-anchor="start" font-weight="700" letter-spacing="0" >TIỆC</text>
+  <text x="330" y="320" font-family="Georgia, 'Times New Roman', serif" font-size="120" fill="#A3C882" text-anchor="start" font-weight="700" letter-spacing="0" >2026</text>
+  <text x="110" y="340" font-family="Helvetica, Arial, sans-serif" font-size="22" fill="#F2E9D6" text-anchor="start" font-weight="700" letter-spacing="8" >MOSS PARTY</text></svg>

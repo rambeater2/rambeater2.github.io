@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 840" width="600" height="840"><defs></defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F1E3"/><stop offset="1" stop-color="#E8DFC8"/></linearGradient>
+  <rect width="600" height="840" fill="url(#p)"/>
+  <circle cx="300" cy="330" r="210" fill="#2E4A27"/><circle cx="300" cy="330" r="160" fill="#3B5230"/><circle cx="300" cy="330" r="100" fill="#89B068"/><circle cx="300" cy="330" r="40" fill="#F7F1E3"/>
+  <path d="M0 640C150 590 250 690 600 610V840H0Z" fill="#89B068" fill-opacity=".35"/>
+  <text x="50" y="90" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#2E4A27" text-anchor="start" font-weight="700" letter-spacing="7" >LIVE · 20.12.2026</text>
+  <text x="300" y="640" font-family="Georgia, 'Times New Roman', serif" font-size="76" fill="#1B2A17" text-anchor="middle" font-weight="700" letter-spacing="4" >MOSS FEST</text>
+  <text x="300" y="690" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#2E4A27" text-anchor="middle" font-weight="400" letter-spacing="6" >ÂM NHẠC · VƯỜN · ẨM THỰC</text>
+  <text x="300" y="780" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#2E4A27" text-anchor="middle" font-weight="400" letter-spacing="0" >Công viên Tao Đàn · Vé từ 150K</text></svg>

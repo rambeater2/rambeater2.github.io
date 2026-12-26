@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 880" width="640" height="880"><defs></defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14201A"/><stop offset="1" stop-color="#0C100C"/></linearGradient><rect width="640" height="880" fill="url(#g)"/><circle cx="320" cy="300" r="190" fill="none" stroke="#89B068" stroke-width="2"/><circle cx="320" cy="300" r="140" fill="#89B068" fill-opacity=".15"/>
+  <path d="M230 360C240 250 330 190 410 220C400 310 330 380 230 360Z" fill="#89B068"/><path d="M230 360C290 300 340 260 400 230" stroke="#14201A" stroke-width="4" fill="none"/>
+  <text x="320" y="600" font-family="Georgia, 'Times New Roman', serif" font-size="70" fill="#F2E9D6" text-anchor="middle" font-weight="700" letter-spacing="10" >LUMINA</text>
+  <text x="320" y="655" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#89B068" text-anchor="middle" font-weight="400" letter-spacing="8" >SERUM RÊU XANH</text>
+  <text x="320" y="780" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#F2E9D6" text-anchor="middle" font-weight="400" letter-spacing="5" opacity=".6">30 ML · 1.0 FL OZ</text>
+  <rect x="30" y="30" width="580" height="820" fill="none" stroke="#89B068" stroke-opacity=".5"/></svg>
