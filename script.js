@@ -400,7 +400,7 @@
       var n = 8;
       for (var i = n - 1; i >= 1; i--) h += '<img class="hs-layer hs-edge" src="' + esc(p.image) + '" alt="" style="transform:translateZ(' + (-t * i / (n - 1)).toFixed(2) + 'px)">';
       h += '<img class="hs-layer" src="' + esc(p.image) + '" alt="' + esc(p.title) + '"></div>';
-      if (human) h += '<div class="hs-human" style="left:' + px(x0 + Wc / 2 - 4.5) + ";top:" + px(handY - 5) + ";width:" + px(9) + ";height:" + px(10) + ';border-radius:' + px(3.5) + ';background:currentColor;z-index:3;box-shadow:0 0 0 1px rgba(137,176,104,.25)"></div>';
+      if (human) h += '<div class="hs-human" style="left:' + px(x0 + Wc / 2 - 4) + ";top:" + px(hb + L * 0.55 - 4.5) + ";width:" + px(8) + ";height:" + px(9) + ';border-radius:' + px(3) + ';background:currentColor;z-index:3;box-shadow:0 0 0 1px rgba(137,176,104,.25)"></div>';
       if (a4) h += '<div class="hs-a4" style="left:' + px(6) + ";top:" + px(Hh - 21 - 2) + ";width:" + px(29.7) + ";height:" + px(21) + '">A4 · 29.7 × 21 cm</div>';
       h += '<div class="hs-ruler">' +
         '<div class="hs-line" style="left:' + px(x0) + ";top:" + px(ht - 3) + ";width:" + px(Wc) + ';height:1px"></div>' +
