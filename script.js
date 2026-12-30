@@ -431,6 +431,9 @@
         autoSize: false, showCover: true, drawShadow: true, maxShadowOpacity: 0.55, flippingTime: 900, swipeDistance: 20, startPage: clamp(startAt, 0, N - 1), showPageCorners: true });
       host.style.minWidth = host.style.minHeight = "0"; host.style.width = host.style.height = "100%";
       pf.loadFromHTML(els);
+      // Bìa trước/sau mặc định là bìa cứng; đổi sang mềm để lật cong như các trang trong
+      var soft = function () { for (var i = 0; i < N; i++) pf.getPage(i).setDensity("soft"); };
+      soft(); pf.on("changeOrientation", soft);
       pf.on("flip", function () { label(); shift(); });
       pf.on("changeState", function (e) {
         if (e.data === "flipping") { whoosh(); shift(single ? false : idx() === 0 || idx() >= N - 1); }
