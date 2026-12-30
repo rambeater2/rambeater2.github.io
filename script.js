@@ -336,8 +336,36 @@
     pfPromise = chain.then(function () { if (!(window.St && St.PageFlip)) throw new Error("pf"); }).catch(function (e) { pfPromise = null; throw e; });
     return pfPromise;
   }
+  /* Menu là file PDF: pdf.js (tải từ mạng) vẽ từng trang ra ảnh JPG rồi dùng như danh sách ảnh */
+  var PDFJS_BASE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/", pdfPromise;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve();
+    if (pdfPromise) return pdfPromise;
+    pdfPromise = loadScript(PDFJS_BASE + "pdf.min.js").then(function () {
+      // worker khác nguồn bị chặn: nạp qua một worker nhỏ cùng nguồn
+      pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob(["importScripts('" + PDFJS_BASE + "pdf.worker.min.js');"], { type: "text/javascript" }));
+    }).catch(function (e) { pdfPromise = null; throw e; });
+    return pdfPromise;
+  }
+  function pdfPages(url, blobs, onProg, isDead) {
+    return loadPdfJs().then(function () { return pdfjsLib.getDocument(url).promise; }).then(function (doc) {
+      var out = [], n = doc.numPages;
+      function next(i) {
+        if (i > n || isDead()) { doc.destroy(); return out; }
+        if (onProg) onProg(i, n);
+        return doc.getPage(i).then(function (pg) {
+          var v1 = pg.getViewport({ scale: 1 }), k = Math.min(3, 1800 / Math.max(v1.width, v1.height)), v = pg.getViewport({ scale: k });
+          var c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
+          return pg.render({ canvasContext: c.getContext("2d"), viewport: v, background: "#ffffff" }).promise.then(function () {
+            return new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.88); });
+          });
+        }).then(function (blob) { var u = URL.createObjectURL(blob); blobs.push(u); out.push(u); return next(i + 1); });
+      }
+      return next(1);
+    });
+  }
   // Đọc kích thước thật mọi trang; tự sửa SVG lỗi "&"; ảnh trang đôi tách thành 2 trang
-  function preparePages(p, blobs) {
+  function preparePages(p, blobs, onProg, isDead) {
     function load(src, retry) {
       return new Promise(function (res) {
         var img = new Image();
@@ -349,7 +377,8 @@
         img.src = src;
       });
     }
-    return Promise.all((p.pages || []).map(function (s) { return load(s); })).then(function (list) {
+    var srcs = p.pages && p.pages.length ? Promise.resolve(p.pages) : p.pdf ? pdfPages(p.pdf, blobs, onProg, isDead || function () { return false; }) : Promise.resolve([]);
+    return srcs.then(function (urls) { return Promise.all(urls.map(function (s) { return load(s); })); }).then(function (list) {
       var first = list.filter(function (g) { return !g.missing; })[0], ratio = p.pageRatio || (first ? first.w / first.h : 5 / 7), pages = [];
       list.forEach(function (g, i) {
         if (!g.missing && Math.abs(g.w / g.h / ratio - 2) < 0.08) pages.push({ src: g.src, half: 0 }, { src: g.src, half: 1 });
@@ -366,10 +395,12 @@
 
   function flipbookViewer(el, p) {
     var inner = null, dead = false, blobs = [];
-    el.innerHTML = '<div class="td-msg">Đang tải trang…</div>';
-    Promise.all([loadPageFlip(), preparePages(p, blobs)]).then(function (r) {
-      if (dead) return; el.innerHTML = ""; inner = pfViewer(el, p, r[1]);
-    }, function () { if (!dead) { el.innerHTML = ""; inner = flipbookFallback(el, p); } });
+    el.innerHTML = '<div class="td-msg" id="fb-load">Đang tải trang…</div>';
+    var prog = function (i, n) { var m = $("#fb-load", el); if (m) m.textContent = "Đang xử lý PDF: trang " + i + " / " + n + "…"; };
+    Promise.all([loadPageFlip(), preparePages(p, blobs, prog, function () { return dead; })]).then(function (r) {
+      if (dead) return;
+      if (!r[1].pages.length) { el.innerHTML = '<div class="td-msg">Không đọc được trang nào. Kiểm tra đường dẫn <code>pages</code> hoặc <code>pdf</code>.</div>'; return; } el.innerHTML = ""; inner = pfViewer(el, p, r[1]);
+    }, function () { if (!dead && !p.pdf) { el.innerHTML = ""; inner = flipbookFallback(el, p); } else if (!dead) el.innerHTML = '<div class="td-msg">Không tải được bộ đọc PDF. Kiểm tra mạng rồi mở lại.</div>'; });
     return {
       onKey: function (e) { if (inner && inner.onKey) inner.onKey(e); },
       destroy: function () { dead = true; if (inner && inner.destroy) inner.destroy(); blobs.forEach(function (u) { URL.revokeObjectURL(u); }); }

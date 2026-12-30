@@ -12,6 +12,8 @@
  * ┌─ viewerType: "flipbook"  → MENU & CATALOGUE NHIỀU TRANG (category: "menu")
  * │    pages: [ "./images/trang-1.jpg", "./images/trang-2.jpg", ... ]
  * │      - Thứ tự: trang 1 = bìa trước, trang cuối = bìa sau.
+ * │    HOẶC dùng 1 file PDF thay cho `pages` (web tự tách từng trang, cần có mạng):
+ * │      pdf: "./images/menu.pdf"   (chỉ dùng khi mở qua https hoặc http, không dùng khi mở file trực tiếp)
  * │      - MỌI KÍCH THƯỚC đều được: đứng, ngang, vuông. Tỉ lệ sách tự lấy theo ảnh bìa.
  * │      - Trang khác tỉ lệ bìa vẫn hiện trọn, phần dư là nền giấy (không méo, không cắt).
  * │      - Ảnh trang đôi (rộng gấp đôi bìa) tự tách thành 2 trang trái, phải.
