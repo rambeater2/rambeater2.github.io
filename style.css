@@ -84,8 +84,9 @@ a { color: inherit; text-decoration: none; }
 .filter-tab { border: 0; background: transparent; padding: 11px 10px; font-size: 16px; font-weight: 500; color: #8a9086; white-space: nowrap; transition: color .2s; }
 .filter-tab:hover, .filter-tab.is-active { color: #fff; }
 .tab-count { margin-left: 5px; font-size: 11px; vertical-align: super; opacity: .75; }
-.projects-grid { display: flex; align-items: flex-start; gap: 8px; }
+.projects-grid { display: flex; align-items: stretch; gap: 8px; padding: 0 8px; }
 .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.col > .tile:last-child { flex: 1 0 auto; } /* tấm cuối mỗi cột dãn ra để đáy các cột bằng nhau */
 .tile { position: relative; display: block; width: 100%; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #141a14; text-align: left; }
 .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
 .tile.fit img { object-fit: contain; }
