@@ -76,6 +76,23 @@
     });
   }
 
+  /* Cursor spotlight (chỉ desktop) */
+  function initSpot() {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    var el = $("#bg-spot"), tx = 0, ty = 0, x = 0, y = 0, run = false;
+    function tick() {
+      x += (tx - x) * 0.14; y += (ty - y) * 0.14;
+      el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
+      if (Math.abs(tx - x) + Math.abs(ty - y) > 0.5) requestAnimationFrame(tick); else run = false;
+    }
+    window.addEventListener("pointermove", function (e) {
+      tx = e.clientX; ty = e.clientY;
+      if (!el.classList.contains("on")) { x = tx; y = ty; el.classList.add("on"); }
+      if (!run) { run = true; requestAnimationFrame(tick); }
+    }, { passive: true });
+    document.addEventListener("mouseleave", function () { el.classList.remove("on"); });
+  }
+
   /* ============ Modal ============ */
   var modal = $("#modal"), host = $("#viewer-host"), current = null;
 
@@ -968,5 +985,5 @@
 
   var VIEWERS = { "flipbook": flipbookViewer, "3d-packaging": packaging3DViewer, "flat-interactive": flatViewer, "hashtag-scale": hashtagViewer };
 
-  renderTabs(); renderGrid(); initProfile(); if (location.hash === "#edit") requestEdit();
+  renderTabs(); renderGrid(); initProfile(); initSpot(); if (location.hash === "#edit") requestEdit();
 })();
