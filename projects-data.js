@@ -36,8 +36,8 @@
  * │
  * └─ viewerType: "hashtag-scale" → HASHTAG CẦM TAY (category: "hashtag")
  *      image: "./images/hashtag.png"  // PNG TÁCH NỀN (nền trong suốt)
- *      widthCm: 40, heightCm: 20      // kích thước THẬT của tấm hashtag (cm)
- *      handleCm: 18                   // chiều dài cán cầm bên dưới (cm)
+ *      widthCm: 40, heightCm: 20      // kích thước THẬT của cả file thiết kế, gồm cả cán cầm (cm)
+ *      handleCm: 18                   // (tùy chọn) chiều dài phần cán cầm nằm sẵn trong file, dùng đặt bàn tay
  *      thicknessMm: 5                 // độ dày Formex (mm)
  *
  * CÁC TRƯỜNG CHUNG: id (duy nhất), code (mã hiển thị), category, title, summary
@@ -166,7 +166,7 @@ const PROJECTS_DATA = [
     image: "./images/hashtag-01.svg",
     widthCm: 40,
     heightCm: 20,
-    handleCm: 18,
+    handleCm: 9,
     thicknessMm: 5,
   },
 ];

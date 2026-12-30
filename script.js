@@ -398,7 +398,7 @@
 
   /* ============ 4. HASHTAG SCALE ============ */
   function hashtagViewer(el, p) {
-    var Wc = p.widthCm || 40, Hc = p.heightCm || 20, L = p.handleCm || 18, TH = (p.thicknessMm || 5) / 10;
+    var Wc = p.widthCm || 40, Hc = p.heightCm || 20, L = p.handleCm || Hc * 0.4, TH = (p.thicknessMm || 5) / 10;
     var state = { rulers: false, ref: "none", scene: "bokeh" }, dead = false, raf = 0, nx = 0.35, ny = -0.1, tx = 0.35, ty = -0.1, tag;
     el.innerHTML = '<div class="vstage hs-stage" id="hs-stage" data-scene="bokeh"><div class="hs-world" id="hs-world"></div></div><div class="vhint">RÊ CHUỘT ĐỂ NGHIÊNG · 5MM FORMEX</div>' +
       bar([{ items: [{ id: "hs-ruler", text: "📏 Thước đo cm" }] },
@@ -408,9 +408,9 @@
 
     function build() {
       var a4 = state.ref === "a4", human = state.ref === "human";
-      var Hh = Math.max(66, Hc + 4 + 0.6 * L + 22), Ww = a4 ? Wc + 29.7 + 18 : Math.max(70, Wc + 16);
+      var Hh = Math.max(66, Hc + 26), Ww = a4 ? Wc + 29.7 + 18 : Math.max(70, Wc + 16);
       var ppc = Math.min(stage.clientWidth * 0.94 / Ww, (stage.clientHeight - 20) * 0.94 / Hh);
-      var x0 = a4 ? Ww - Wc - 6 : (Ww - Wc) / 2, handY = Hh - 22, hb = handY - 0.6 * L, ht = hb - Hc, px = function (v) { return (v * ppc).toFixed(2) + "px"; };
+      var x0 = a4 ? Ww - Wc - 6 : (Ww - Wc) / 2, hb = Hh - 22, ht = hb - Hc, px = function (v) { return (v * ppc).toFixed(2) + "px"; };
       world.style.width = px(Ww); world.style.height = px(Hh);
       var h = "";
       if (human) {
@@ -419,13 +419,12 @@
       }
       var t = TH * ppc;
       h += '<div id="hs-tag" style="left:' + px(x0) + ";top:" + px(ht) + ";width:" + px(Wc) + ";height:" + px(Hc) + ';transform-style:preserve-3d;transform-origin:50% 100%">' +
-        '<img class="hs-layer hs-shadow" src="' + esc(p.image) + '" alt="" style="transform:translateZ(' + (-t - 14) + 'px) translate(' + px(1.2) + "," + px(1.6) + ')">' +
-        '<div class="hs-handle" style="left:' + px(Wc / 2 - 0.9) + ";top:" + px(Hc - 1) + ";width:" + px(1.8) + ";height:" + px(L + 1) + ";transform:translateZ(" + (-t * 0.5) + 'px)"></div>';
+        '<img class="hs-layer hs-shadow" src="' + esc(p.image) + '" alt="" style="transform:translateZ(' + (-t - 14) + 'px) translate(' + px(1.2) + "," + px(1.6) + ')">';
       var n = 8;
       for (var i = n - 1; i >= 1; i--) h += '<img class="hs-layer hs-edge" src="' + esc(p.image) + '" alt="" style="transform:translateZ(' + (-t * i / (n - 1)).toFixed(2) + 'px)">';
       h += '<img class="hs-layer" src="' + esc(p.image) + '" alt="' + esc(p.title) + '">';
-      // Bàn tay nằm trong #hs-tag để luôn nghiêng cùng cán và ôm đúng tâm cán
-      if (human) h += '<svg class="hs-hand" style="left:' + px(Wc / 2 - 4) + ";top:" + px(Hc + L * 0.55 - 4.5) + ";width:" + px(8) + ";height:" + px(9) + ";transform:translateZ(" + (t * 0.5 + 1) + 'px)" viewBox="0 0 80 90" fill="currentColor" stroke="rgba(163,200,130,.4)" stroke-width="1.5">' +
+      // Cán cầm nằm sẵn trong ảnh thiết kế (không vẽ thêm); bàn tay nằm trong #hs-tag để nghiêng cùng tấm
+      if (human) h += '<svg class="hs-hand" style="left:' + px(Wc / 2 - 4) + ";top:" + px(Hc - L * 0.5 - 4.5) + ";width:" + px(8) + ";height:" + px(9) + ";transform:translateZ(" + (t * 0.5 + 1) + 'px)" viewBox="0 0 80 90" fill="currentColor" stroke="rgba(163,200,130,.4)" stroke-width="1.5">' +
         '<rect x="10" y="4" width="60" height="22" rx="11"/><rect x="7" y="24" width="66" height="22" rx="11"/><rect x="8" y="44" width="64" height="22" rx="11"/><rect x="13" y="64" width="54" height="21" rx="10.5"/></svg>';
       h += "</div>";
       if (a4) h += '<div class="hs-a4" style="left:' + px(6) + ";top:" + px(Hh - 21 - 2) + ";width:" + px(29.7) + ";height:" + px(21) + '">A4 · 29.7 × 21 cm</div>';
