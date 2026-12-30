@@ -50,10 +50,9 @@ const PROFILE_DATA = {
   name: "QUÁCH KHẢI TRUNG",
   roleTag: "GRAPHIC & PACKAGING DESIGNER",
   location: "TP.HCM",
-  email: "quachkhaitrung.print@gmail.com",
-  zaloUrl: "https://zalo.me/0900000000",
-  facebookUrl: "https://facebook.com/",
-  behanceUrl: "https://behance.net/",
+  email: "qktrung095@gmail.com",
+  zaloUrl: "https://zalo.me/0973691686",
+  facebookUrl: "https://www.facebook.com/rambeater/",
 };
 
 // 4 nhóm lọc (cộng thêm "Tất cả"). Đổi chữ ở `label` nếu muốn.

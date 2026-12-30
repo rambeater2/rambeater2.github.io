@@ -49,7 +49,7 @@
   function initProfile() {
     $("#header-name").textContent = P.name; $("#header-role").textContent = P.roleTag;
     $("#hero-location").textContent = P.location; $("#footer-name").textContent = P.name; $("#footer-copyright-name").textContent = P.name;
-    $("#footer-zalo-link").href = P.zaloUrl; $("#footer-fb-link").href = P.facebookUrl; $("#footer-behance-link").href = P.behanceUrl;
+    $("#footer-zalo-link").href = P.zaloUrl; $("#footer-fb-link").href = P.facebookUrl;
     $("#copy-email-btn").addEventListener("click", function () {
       var done = function () { toast("Đã sao chép: " + P.email); };
       if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(P.email).then(done, fallback); else fallback();
@@ -119,9 +119,19 @@
   }
   function setOn(group, btn) { [].forEach.call(group.querySelectorAll(".vbtn"), function (b) { b.classList.toggle("is-on", b === btn); }); }
 
+  /* File .svg có ký tự "&" chưa mã hóa thì trình duyệt không vẽ được: tải lại, sửa "&" rồi trả về blob URL */
+  function repairSvg(url) {
+    if (!/\.svg([?#]|$)/i.test(url) || !window.fetch) return Promise.reject(new Error(url));
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.text(); }).then(function (s) {
+      var fixed = s.replace(/&(?!(#\d+|#x[\da-f]+|\w+);)/gi, "&amp;");
+      if (fixed === s) throw new Error(url);
+      return URL.createObjectURL(new Blob([fixed], { type: "image/svg+xml" }));
+    });
+  }
+
   /* ============ 1. FLIPBOOK ============ */
   function flipbookViewer(el, p) {
-    var pages = p.pages || [], ratio = p.pageRatio || 5 / 7;
+    var pages = (p.pages || []).slice(), blobs = [], missing = {}, ratio = p.pageRatio || 5 / 7;
     el.innerHTML = '<div class="vstage fb-stage" id="fb-stage"><div class="fb-wrap" id="fb-wrap"><div class="fb-book" id="fb-book"></div>' +
       '<button class="fb-hit prev" id="fb-hit-prev" aria-label="Trang trước"></button><button class="fb-hit next" id="fb-hit-next" aria-label="Trang sau"></button></div></div>' +
       bar([{ items: [{ id: "fb-prev", text: "← Trước" }, { id: "fb-num", text: "" }, { id: "fb-next", text: "Sau →" }] }, { items: [{ id: "fb-zoom", text: "🔍 Phóng to" }] }]);
@@ -131,16 +141,30 @@
 
     function build() {
       leaves = [];
-      if (single) pages.forEach(function (src) { leaves.push([src, null]); });
-      else for (var i = 0; i < pages.length; i += 2) leaves.push([pages[i], pages[i + 1] || null]);
+      for (var i = 0; i < pages.length; i += single ? 1 : 2) leaves.push([i, !single && i + 1 < pages.length ? i + 1 : -1]);
       book.className = "fb-book" + (single ? " single" : "");
       book.innerHTML = leaves.map(function (l) {
-        return '<div class="fb-leaf"><div class="fb-face front" style="background-image:url(\'' + esc(l[0]) + '\')"></div>' +
-          '<div class="fb-face back' + (l[1] ? "" : " blank") + '"' + (l[1] ? ' style="background-image:url(\'' + esc(l[1]) + '\')"' : "") + "></div></div>";
+        return '<div class="fb-leaf">' + face("front", l[0]) + face("back", l[1]) + "</div>";
       }).join("");
       els = [].slice.call(book.children);
       flipped = clamp(flipped, 0, leaves.length);
       layout(); update(true);
+    }
+    function face(side, i) {
+      if (i < 0) return '<div class="fb-face ' + side + ' blank"></div>';
+      if (missing[i]) return '<div class="fb-face ' + side + ' missing">Không tải được ảnh trang ' + (i + 1) + "</div>";
+      return '<div class="fb-face ' + side + '" style="background-image:url(\'' + esc(pages[i]) + '\')"></div>';
+    }
+    // Trang lỗi ảnh: thử sửa SVG, không được thì hiện trang nền tối có chú thích thay vì trắng trơn
+    function checkPages() {
+      pages.forEach(function (src, i) {
+        var img = new Image();
+        img.onerror = function () {
+          repairSvg(src).then(function (u) { blobs.push(u); if (dead) URL.revokeObjectURL(u); else pages[i] = u; }, function () { missing[i] = true; })
+            .then(function () { if (!dead) build(); });
+        };
+        img.src = src;
+      });
     }
     function layout() {
       var aw = stage.clientWidth - 36, ah = stage.clientHeight - 36, cols = single ? 1 : 2;
@@ -193,14 +217,14 @@
     };
     var onRes = function () { if (dead) return; if (mq.matches !== single) { single = mq.matches; flipped = single ? Math.min(flipped * 2, pages.length - 1) : Math.floor(flipped / 2); build(); } else layout(); };
     window.addEventListener("resize", onRes);
-    build();
+    build(); checkPages();
     // swipe
     var sx = null;
     book.addEventListener("pointerdown", function (e) { sx = e.clientX; });
     book.addEventListener("pointerup", function (e) { if (sx != null && Math.abs(e.clientX - sx) > 50) go(e.clientX < sx ? 1 : -1); sx = null; });
     return {
       onKey: function (e) { if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); } else if (e.key === "ArrowRight") { go(1); e.preventDefault(); } },
-      destroy: function () { dead = true; clearTimeout(zTimer); window.removeEventListener("resize", onRes); }
+      destroy: function () { dead = true; clearTimeout(zTimer); window.removeEventListener("resize", onRes); blobs.forEach(function (u) { URL.revokeObjectURL(u); }); }
     };
   }
 
@@ -399,8 +423,11 @@
         '<div class="hs-handle" style="left:' + px(Wc / 2 - 0.9) + ";top:" + px(Hc - 1) + ";width:" + px(1.8) + ";height:" + px(L + 1) + ";transform:translateZ(" + (-t * 0.5) + 'px)"></div>';
       var n = 8;
       for (var i = n - 1; i >= 1; i--) h += '<img class="hs-layer hs-edge" src="' + esc(p.image) + '" alt="" style="transform:translateZ(' + (-t * i / (n - 1)).toFixed(2) + 'px)">';
-      h += '<img class="hs-layer" src="' + esc(p.image) + '" alt="' + esc(p.title) + '"></div>';
-      if (human) h += '<div class="hs-human" style="left:' + px(x0 + Wc / 2 - 4) + ";top:" + px(hb + L * 0.55 - 4.5) + ";width:" + px(8) + ";height:" + px(9) + ';border-radius:' + px(3) + ';background:currentColor;z-index:3;box-shadow:0 0 0 1px rgba(137,176,104,.25)"></div>';
+      h += '<img class="hs-layer" src="' + esc(p.image) + '" alt="' + esc(p.title) + '">';
+      // Bàn tay nằm trong #hs-tag để luôn nghiêng cùng cán và ôm đúng tâm cán
+      if (human) h += '<svg class="hs-hand" style="left:' + px(Wc / 2 - 4) + ";top:" + px(Hc + L * 0.55 - 4.5) + ";width:" + px(8) + ";height:" + px(9) + ";transform:translateZ(" + (t * 0.5 + 1) + 'px)" viewBox="0 0 80 90" fill="currentColor" stroke="rgba(163,200,130,.4)" stroke-width="1.5">' +
+        '<rect x="10" y="4" width="60" height="22" rx="11"/><rect x="7" y="24" width="66" height="22" rx="11"/><rect x="8" y="44" width="64" height="22" rx="11"/><rect x="13" y="64" width="54" height="21" rx="10.5"/></svg>';
+      h += "</div>";
       if (a4) h += '<div class="hs-a4" style="left:' + px(6) + ";top:" + px(Hh - 21 - 2) + ";width:" + px(29.7) + ";height:" + px(21) + '">A4 · 29.7 × 21 cm</div>';
       h += '<div class="hs-ruler">' +
         '<div class="hs-line" style="left:' + px(x0) + ";top:" + px(ht - 3) + ";width:" + px(Wc) + ';height:1px"></div>' +
