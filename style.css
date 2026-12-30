@@ -78,8 +78,7 @@ a { color: inherit; text-decoration: none; }
 .hero-title em { font-style: normal; color: var(--accent); }
 .hero-slogan { display: block; width: min(100%, 760px); height: auto; margin: 0 auto; }
 .hero-inner { margin: 0 auto; text-align: center; }
-.hero-desc { margin: 0 auto; }
-.hero-desc { margin: 0; color: var(--muted); max-width: 620px; font-size: 16px; }
+.hero-desc { margin: 0 auto; color: var(--muted); max-width: 620px; font-size: 16px; }
 
 /* ----- Filter & grid ----- */
 .showcase-section { position: relative; z-index: 2; padding: 10px 0 80px; }
