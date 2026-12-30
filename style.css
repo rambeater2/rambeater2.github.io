@@ -222,3 +222,24 @@ a { color: inherit; text-decoration: none; }
 #hs-tag { z-index: 2; }
 .hs-hand { z-index: 3; color: #2b362d; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 .hs-stage[data-scene="day"] .hs-hand { color: #5a6b55; }
+
+/* ----- Flipbook kiểu Heyzine (StPageFlip) ----- */
+.stf__parent { position: relative; display: block; box-sizing: border-box; transform: translateZ(0); touch-action: pan-y; }
+.stf__wrapper { position: relative; width: 100%; height: 100%; box-sizing: border-box; }
+.stf__block { position: absolute; width: 100%; height: 100%; box-sizing: border-box; perspective: 2400px; }
+.stf__item { display: none; position: absolute; transform-style: preserve-3d; }
+.stf__outerShadow, .stf__innerShadow, .stf__hardShadow, .stf__hardInnerShadow { position: absolute; left: 0; top: 0; }
+.fb-frame { margin: auto; position: relative; flex: none; filter: drop-shadow(0 26px 26px rgba(0,0,0,.5)); }
+.fb-shift { width: 100%; height: 100%; transition: transform .7s cubic-bezier(.4,.1,.2,1); }
+.pf-page { background: #f3eedf no-repeat; overflow: hidden; }
+.pf-img { width: 100%; height: 100%; background-repeat: no-repeat; }
+.pf-page.missing { background: #14201A; color: #A3C882; display: grid; place-items: center; padding: 12%; text-align: center; font-size: 14px; }
+.fb-thumbs { flex: none; display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; border-top: 1px solid var(--line); background: rgba(9,12,10,.9); scrollbar-width: thin; }
+.fb-th { position: relative; flex: none; height: 64px; padding: 0; border: 2px solid transparent; border-radius: 4px; background-color: #f3eedf; background-repeat: no-repeat; cursor: pointer; overflow: hidden; }
+.fb-th.is-on { border-color: var(--accent); }
+.fb-th.missing { background-color: #14201A; }
+.fb-th span { position: absolute; right: 2px; bottom: 2px; padding: 0 4px; border-radius: 3px; background: rgba(0,0,0,.65); color: #fff; font: 600 10px/16px var(--mono); }
+.modal-dialog:fullscreen { width: 100vw; max-height: none; height: 100vh; border-radius: 0; border: 0; }
+.modal-dialog:fullscreen .viewer-host { height: auto; flex: 1 1 auto; }
+.fb-host.stf__parent { min-width: 0 !important; min-height: 0 !important; width: 100% !important; height: 100% !important; max-width: none !important; }
+.vbar .vgroup { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
