@@ -26,7 +26,15 @@
  * │        side:  "./images/..",     // mặt hông (dùng cho cả 2 hông; tỉ lệ sâu : cao)
  * │        top:   "./images/..",     // nắp trên (chỉ dùng với "box"; tỉ lệ rộng : sâu)
  * │      },
- * │      handleColor: "#2E4A27"      // (tùy chọn) màu quai dây của túi
+ * │      handleColor: "#2E4A27",     // (tùy chọn) màu quai của túi
+ * │      handleType: "cord" | "ribbon",   // (túi) "cord" = quai dây (mặc định); "ribbon" = quai ruy băng dẹt 2 cm luồn qua 2 khe
+ * │      boxType: "folding-eflute" | "rigid-two-piece" | "magnetic-flip" | "sleeve-tray" | "nested-set" | "tuck-end",
+ * │        // (hộp) quy cách — có thanh trượt mở khổ trải 0–100%. folding-eflute = hộp xếp sóng E (dày 1.5mm);
+ * │        // rigid-two-piece = âm dương (nắp + đáy rời); magnetic-flip = nam châm, nắp liền lật qua gáy, có lưỡi gà;
+ * │        // sleeve-tray = có áo trượt + khay; nested-set = hộp mẹ + hộp con; tuck-end = giấy mềm nắp gài;
+ * │        // crash-lock-bottom = đáy khóa 4 cánh (mở khóa đáy theo thứ tự); double-door-rigid = hộp cứng 2 cánh mở đối xứng
+ * │      inner: "#EDE5D2", edge: "#8d8a80",  // (hộp, tùy chọn) màu mặt trong và màu mép bìa
+ * │      variants: [ { boxType, label, size, color, inner, edge }, ... ]  // (tùy chọn) hiện bộ chọn quy cách để đổi nhanh trong modal
  * │    }
  * │    Ảnh nên cùng tỉ lệ với kích thước thật để không bị méo.
  * │
@@ -99,6 +107,7 @@ const PROJECTS_DATA = [
       size: [24, 32, 10],
       color: "#E6D9BC",
       handleColor: "#2E4A27",
+      handleType: "cord",
       faces: { front: "./images/bag-front.svg", back: "./images/bag-back.svg", side: "./images/bag-side.svg" },
     },
   },
@@ -116,14 +125,67 @@ const PROJECTS_DATA = [
     cover: "./images/box-front.svg",
     model: {
       shape: "box",
+      boxType: "tuck-end",
       size: [16, 22, 8],
       color: "#0C100C",
+      inner: "#151A14",
       faces: { front: "./images/box-front.svg", back: "./images/box-back.svg", side: "./images/box-side.svg", top: "./images/box-top.svg" },
     },
   },
   {
-    id: "xanh-hon-banner",
+    id: "ribbon-bag",
     code: "04",
+    category: "3d",
+    viewerType: "3d-packaging",
+    badge: "3D 360°",
+    title: "Túi giấy quai ruy băng",
+    summary: "Túi giấy 24×32×10 cm, quai ruy băng satin luồn khe.",
+    description:
+      "Túi giấy mỹ thuật với quai ruy băng satin bản 2 cm, luồn qua 2 khe ngang ở miệng túi. Xoay 360° để xem ruy băng uốn mềm và độ bóng satin.",
+    tags: ["Túi giấy", "Quai ruy băng", "24×32×10 cm"],
+    cover: "./images/bag-front.svg",
+    model: {
+      shape: "bag",
+      size: [24, 32, 10],
+      color: "#E6D9BC",
+      handleColor: "#89B068",
+      handleType: "ribbon",
+      faces: { front: "./images/bag-front.svg", back: "./images/bag-back.svg", side: "./images/bag-side.svg" },
+    },
+  },
+  {
+    id: "box-specs",
+    code: "05",
+    category: "3d",
+    viewerType: "3d-packaging",
+    badge: "3D 360°",
+    title: "Hộp đa quy cách",
+    summary: "8 quy cách hộp — kéo thanh trượt để mở ra khổ trải phẳng.",
+    description:
+      "Bộ mẫu 8 quy cách hộp: sóng E, âm dương, nam châm, có áo, hộp lồng, nắp gài, đáy khóa 4 cánh và hộp cứng 2 cánh. Chọn quy cách ở thanh công cụ, kéo thanh trượt từ thành phẩm đến khổ trải phẳng và ngược lại.",
+    tags: ["Hộp giấy", "8 quy cách", "Khổ trải"],
+    cover: "./images/box-front.svg",
+    model: {
+      shape: "box",
+      boxType: "folding-eflute",
+      size: [16, 6, 12],
+      color: "#C69C6D",
+      inner: "#E5D3B3",
+      variants: [
+        { boxType: "folding-eflute", label: "Hộp sóng E", size: [16, 6, 12], color: "#C69C6D", inner: "#E5D3B3" },
+        { boxType: "rigid-two-piece", label: "Âm dương", size: [14, 8, 14], color: "#1F3A1C", inner: "#EFE8D8", edge: "#6b6b60" },
+        { boxType: "magnetic-flip", label: "Nam châm", size: [16, 6, 12], color: "#14201A", inner: "#EFE8D8", edge: "#6b6b60" },
+        { boxType: "sleeve-tray", label: "Có áo", size: [18, 6, 12], color: "#E6D9BC", inner: "#D9CDB2", edge: "#B7AA8A" },
+        { boxType: "nested-set", label: "Hộp lồng", size: [18, 8, 12], color: "#22361E", inner: "#EFE8D8", edge: "#6b6b60" },
+        { boxType: "tuck-end", label: "Nắp gài", size: [7, 12, 7], color: "#D9D2BE", inner: "#F2EEE2" },
+        { boxType: "crash-lock-bottom", label: "Đáy khóa 4 cánh", size: [8, 14, 6], color: "#2E4A27", inner: "#EFE8D8", edge: "#B7AA8A" },
+        { boxType: "double-door-rigid", label: "Hộp 2 cánh", size: [16, 8, 12], color: "#1F2F1D", inner: "#EFE8D8", edge: "#6b6b60" },
+      ],
+    },
+  },
+  {
+    id: "xanh-hon-banner",
+    code: "06",
     category: "banner",
     viewerType: "flat-interactive",
     badge: "INTERACTIVE",
@@ -138,7 +200,7 @@ const PROJECTS_DATA = [
   },
   {
     id: "moss-fest-poster",
-    code: "05",
+    code: "07",
     category: "banner",
     viewerType: "flat-interactive",
     badge: "SCALE MOCKUP",
@@ -153,7 +215,7 @@ const PROJECTS_DATA = [
   },
   {
     id: "tiec-2026-hashtag",
-    code: "06",
+    code: "08",
     category: "hashtag",
     viewerType: "hashtag-scale",
     badge: "SCALE MOCKUP",
