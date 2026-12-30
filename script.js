@@ -79,6 +79,50 @@
   /* ============ Modal ============ */
   var modal = $("#modal"), host = $("#viewer-host"), current = null;
 
+  /* ---------- Chế độ chỉnh sửa: bật bằng Ctrl+Shift+E hoặc thêm #edit vào địa chỉ ---------- */
+  /* Sửa tiêu đề, mô tả, nhãn của mọi dự án ngay trên trang. Lưu trong trình duyệt này; bấm "Sao chép mã" rồi dán vào projects-data.js để áp dụng cho mọi người. */
+  var EKEY = "portfolio-edits", editing = false, edits = {};
+  try { edits = JSON.parse(localStorage.getItem(EKEY) || "{}") || {}; } catch (e) { edits = {}; }
+  PROJECTS.forEach(function (p) { var o = edits[p.id]; if (o) { if (o.title) p.title = o.title; if (o.description != null) p.description = o.description; if (o.tags) p.tags = o.tags; } });
+  function saveEdit(p, k, v) {
+    p[k] = v; (edits[p.id] = edits[p.id] || {})[k] = v;
+    try { localStorage.setItem(EKEY, JSON.stringify(edits)); } catch (e) {}
+    delete tiles[p.id];
+  }
+  function editBar() {
+    var b = $("#edit-bar");
+    if (!editing) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement("div"); b.id = "edit-bar"; b.className = "edit-bar";
+    b.innerHTML = '<span>✎ Chế độ chỉnh sửa: mở dự án để sửa nhãn, tiêu đề, mô tả</span><button type="button" data-a="copy">Sao chép mã</button><button type="button" data-a="reset">Xóa chỉnh sửa</button><button type="button" data-a="off">Thoát</button>';
+    b.addEventListener("click", function (e) {
+      var a = e.target.dataset.a; if (!a) return;
+      if (a === "off") { toggleEdit(false); return; }
+      if (a === "reset") { try { localStorage.removeItem(EKEY); } catch (x) {} location.hash = ""; location.reload(); return; }
+      var txt = Object.keys(edits).map(function (id) {
+        var o = edits[id], out = "// " + id + "\n";
+        if (o.title) out += "title: " + JSON.stringify(o.title) + ",\n";
+        if (o.description != null) out += "description: " + JSON.stringify(o.description) + ",\n";
+        if (o.tags) out += "tags: " + JSON.stringify(o.tags) + ",\n";
+        return out;
+      }).join("\n") || "(chưa có chỉnh sửa nào)";
+      var done = function () { toast("Đã sao chép. Dán vào đúng dự án trong projects-data.js"); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, function () { prompt("Sao chép đoạn này:", txt); }); else prompt("Sao chép đoạn này:", txt);
+    });
+    document.body.appendChild(b);
+  }
+  function toggleEdit(on) { editing = on; document.body.classList.toggle("editing", on); editBar(); if (!on) { closeModal(); renderGrid(); } }
+  document.addEventListener("keydown", function (e) { if (e.ctrlKey && e.shiftKey && (e.key === "E" || e.key === "e")) { e.preventDefault(); toggleEdit(!editing); } });
+  function editFields(p) {
+    var t = $("#modal-title"), d = $("#modal-desc"), g = $("#modal-tags");
+    [t, d].forEach(function (n) { n.contentEditable = editing ? "plaintext-only" : "false"; n.classList.toggle("editable", editing); });
+    if (!editing) return;
+    t.oninput = function () { saveEdit(p, "title", t.textContent.trim()); };
+    d.oninput = function () { saveEdit(p, "description", d.textContent.trim()); };
+    g.innerHTML = '<input class="tag-input" aria-label="Nhãn, cách nhau bằng dấu phẩy" placeholder="Nhãn, cách nhau bằng dấu phẩy" value="' + esc((p.tags || []).join(", ")) + '">';
+    g.firstChild.oninput = function () { saveEdit(p, "tags", this.value.split(",").map(function (x) { return x.trim(); }).filter(Boolean)); };
+  }
+
   function openModal(p, trigger) {
     closeModal(true);
     lastFocus = trigger || document.activeElement;
@@ -86,6 +130,7 @@
     $("#modal-badge").textContent = p.badge;
     $("#modal-title").textContent = p.title; $("#modal-desc").textContent = p.description;
     $("#modal-tags").innerHTML = (p.tags || []).map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("");
+    editFields(p);
     modal.hidden = false; document.body.classList.add("modal-open");
     var factory = VIEWERS[p.viewerType];
     host.innerHTML = "";
@@ -94,6 +139,7 @@
     $("#modal-close").focus();
   }
   function closeModal(silent) {
+    if (editing && !modal.hidden) renderGrid();
     if (current && current.destroy) current.destroy();
     current = null; host.innerHTML = "";
     if (modal.hidden) return;
@@ -884,5 +930,5 @@
 
   var VIEWERS = { "flipbook": flipbookViewer, "3d-packaging": packaging3DViewer, "flat-interactive": flatViewer, "hashtag-scale": hashtagViewer };
 
-  renderTabs(); renderGrid(); initProfile();
+  renderTabs(); renderGrid(); initProfile(); if (location.hash === "#edit") toggleEdit(true);
 })();
