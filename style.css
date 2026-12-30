@@ -33,8 +33,8 @@ a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
 
 /* ----- Nền ----- */
-.bg-aurora { position: absolute; top: 0; left: 0; right: 0; height: 900px; overflow: hidden; z-index: 0; pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.bg-aurora { position: fixed; top: 0; left: 0; right: 0; height: 100vh; overflow: hidden; z-index: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 70%, rgba(0,0,0,.45)); mask-image: linear-gradient(#000 70%, rgba(0,0,0,.45)); }
 .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .85; will-change: transform; }
 .b1 { width: 620px; height: 620px; background: #22361E; top: -180px; left: -120px; animation: drift1 26s ease-in-out infinite alternate; }
 .b2 { width: 560px; height: 560px; background: #3E5630; opacity: .5; top: -120px; right: -100px; animation: drift2 32s ease-in-out infinite alternate; }
