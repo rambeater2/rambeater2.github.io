@@ -31,24 +31,40 @@
     });
   }
 
-  function renderGrid() {
-    var list = PROJECTS.filter(function (p) { return activeFilter === "all" || p.category === activeFilter; });
-    grid.innerHTML = list.map(function (p, i) {
-      return '<button type="button" class="project-card" data-id="' + esc(p.id) + '" style="animation-delay:' + i * 60 + 'ms">' +
-        '<div class="card-media"><img src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" loading="lazy">' +
-        '<span class="card-badge mono">' + esc(p.badge) + '</span><span class="card-code mono">' + esc(p.code) + "</span></div>" +
-        '<div class="card-body"><div class="card-cat mono">' + esc(catLabel(p.category)) + '</div><h3 class="card-title">' + esc(p.title) + '</h3><p class="card-summary">' + esc(p.summary) + "</p></div></button>";
-    }).join("");
+  /* Lưới so le: mỗi ảnh giữ tỉ lệ thật, xếp vào cột đang thấp nhất */
+  var tiles = {}, cols = 0;
+  function tile(p) {
+    if (tiles[p.id]) return tiles[p.id];
+    var b = document.createElement("button"), t = tiles[p.id] = { el: b, r: p.coverRatio || 0.8 };
+    b.type = "button"; b.className = "tile" + (p.coverBg ? " framed" : ""); b.dataset.id = p.id;
+    if (p.coverBg) b.style.backgroundColor = p.coverBg;
+    b.innerHTML = '<img src="' + esc(p.cover) + '" alt="" draggable="false"><span class="tile-info"><strong>' + esc(p.title) + "</strong><span>" + esc(catLabel(p.category)) + "</span></span>";
+    b.style.aspectRatio = t.r;
+    var img = b.firstChild;
+    img.onload = function () {
+      if (p.coverRatio || !img.naturalWidth) return;
+      var r = img.naturalWidth / img.naturalHeight; t.r = clamp(r, 0.45, 2.4); // ảnh quá dài: hiện trọn trên nền tối
+      if (t.r !== r) b.classList.add("fit"); b.style.aspectRatio = t.r; renderGrid();
+    };
+    return t;
   }
+  function renderGrid() {
+    var w = grid.clientWidth; cols = w >= 1180 ? 4 : w >= 820 ? 3 : w >= 520 ? 2 : 1;
+    var list = PROJECTS.filter(function (p) { return activeFilter === "all" || p.category === activeFilter; }), hs = [], els = [];
+    for (var i = 0; i < cols; i++) { hs.push(0); els.push(document.createElement("div")); els[i].className = "col"; }
+    list.forEach(function (p) { var t = tile(p), c = hs.indexOf(Math.min.apply(null, hs)); hs[c] += 1 / t.r + 0.02; els[c].appendChild(t.el); });
+    grid.replaceChildren.apply(grid, els);
+  }
+  new ResizeObserver(function () { var w = grid.clientWidth, c = w >= 1180 ? 4 : w >= 820 ? 3 : w >= 520 ? 2 : 1; if (c !== cols) renderGrid(); }).observe(grid);
   grid.addEventListener("click", function (e) {
-    var c = e.target.closest(".project-card"); if (!c) return;
+    var c = e.target.closest(".tile"); if (!c) return;
     var p = PROJECTS.filter(function (x) { return x.id === c.dataset.id; })[0];
     if (p) openModal(p, c);
   });
 
   function initProfile() {
-    $("#header-name").textContent = P.name; $("#header-role").textContent = P.roleTag;
-    $("#hero-location").textContent = P.location; $("#footer-name").textContent = P.name; $("#footer-copyright-name").textContent = P.name;
+    $("#header-name").textContent = P.name; $("#header-zalo").href = P.zaloUrl;
+    $("#footer-name").textContent = P.name; $("#footer-copyright-name").textContent = P.name;
     $("#footer-zalo-link").href = P.zaloUrl; $("#footer-fb-link").href = P.facebookUrl;
     $("#copy-email-btn").addEventListener("click", function () {
       var done = function () { toast("Đã sao chép: " + P.email); };
@@ -58,23 +74,6 @@
         document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch (e) {} t.remove(); done();
       }
     });
-  }
-
-  /* Cursor spotlight (chỉ desktop) */
-  function initSpot() {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    var el = $("#bg-spot"), tx = 0, ty = 0, x = 0, y = 0, run = false;
-    function tick() {
-      x += (tx - x) * 0.14; y += (ty - y) * 0.14;
-      el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)";
-      if (Math.abs(tx - x) + Math.abs(ty - y) > 0.5) requestAnimationFrame(tick); else run = false;
-    }
-    window.addEventListener("pointermove", function (e) {
-      tx = e.clientX; ty = e.clientY;
-      if (!el.classList.contains("on")) { x = tx; y = ty; el.classList.add("on"); }
-      if (!run) { run = true; requestAnimationFrame(tick); }
-    }, { passive: true });
-    document.addEventListener("mouseleave", function () { el.classList.remove("on"); });
   }
 
   /* ============ Modal ============ */
@@ -130,101 +129,198 @@
   }
 
   /* ============ 1. FLIPBOOK ============ */
+  /* Tờ giấy đang lật = nhiều dải dọc nối tiếp nhau, mỗi dải xoay thêm một chút nên cả tờ cong như giấy thật.
+     Mọi cỡ ảnh đều dùng được: tỉ lệ sách lấy theo trang bìa, ảnh khác tỉ lệ nằm trọn trong trang (không méo, không cắt),
+     ảnh trang đôi (rộng gấp đôi bìa) tự tách thành 2 trang. */
   function flipbookViewer(el, p) {
-    var pages = (p.pages || []).slice(), blobs = [], missing = {}, ratio = p.pageRatio || 5 / 7;
-    el.innerHTML = '<div class="vstage fb-stage" id="fb-stage"><div class="fb-wrap" id="fb-wrap"><div class="fb-book" id="fb-book"></div>' +
-      '<button class="fb-hit prev" id="fb-hit-prev" aria-label="Trang trước"></button><button class="fb-hit next" id="fb-hit-next" aria-label="Trang sau"></button></div></div>' +
+    var STRIPS = 22, CURL = 1.7;
+    el.innerHTML = '<div class="vstage fb-stage" id="fb-stage"><div class="td-msg" id="fb-msg">Đang tải trang…</div><div class="fb-wrap" id="fb-wrap"><div class="fb-book" id="fb-book">' +
+      '<div class="fb-page left"></div><div class="fb-page right"></div><div class="fb-leaf" hidden></div></div></div></div><div class="vhint">KÉO MÉP TRANG ĐỂ LẬT</div>' +
       bar([{ items: [{ id: "fb-prev", text: "← Trước" }, { id: "fb-num", text: "" }, { id: "fb-next", text: "Sau →" }] }, { items: [{ id: "fb-zoom", text: "🔍 Phóng to" }] }]);
-    var stage = $("#fb-stage", el), wrap = $("#fb-wrap", el), book = $("#fb-book", el);
-    var num = $("#fb-num", el); num.className = "fb-pageno"; num.disabled = true; num.style.background = "none";
-    var mq = window.matchMedia("(max-width: 720px)"), single = mq.matches, zoom = 1, flipped = 0, leaves = [], els = [], dead = false, zTimer;
+    var stage = $("#fb-stage", el), wrap = $("#fb-wrap", el), book = $("#fb-book", el), leafEl = $(".fb-leaf", el), leftEl = $(".fb-page.left", el), rightEl = $(".fb-page.right", el);
+    var num = $("#fb-num", el); num.className = "fb-pageno"; num.disabled = true;
+    var mq = window.matchMedia("(max-width: 720px)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var single = mq.matches, zoom = 1, cur = 0, pages = [], blobs = [], ratio = 5 / 7, pw = 0, ph = 0, n = 0, dead = false, raf = 0;
+    var L = null, strips = [], drag = null; // L = tờ đang lật { k, t: 0 → 1, mode }
+    wrap.style.visibility = "hidden";
 
-    function build() {
-      leaves = [];
-      for (var i = 0; i < pages.length; i += single ? 1 : 2) leaves.push([i, !single && i + 1 < pages.length ? i + 1 : -1]);
-      book.className = "fb-book" + (single ? " single" : "");
-      book.innerHTML = leaves.map(function (l) {
-        return '<div class="fb-leaf">' + face("front", l[0]) + face("back", l[1]) + "</div>";
-      }).join("");
-      els = [].slice.call(book.children);
-      flipped = clamp(flipped, 0, leaves.length);
-      layout(); update(true);
-    }
-    function face(side, i) {
-      if (i < 0) return '<div class="fb-face ' + side + ' blank"></div>';
-      if (missing[i]) return '<div class="fb-face ' + side + ' missing">Không tải được ảnh trang ' + (i + 1) + "</div>";
-      return '<div class="fb-face ' + side + '" style="background-image:url(\'' + esc(pages[i]) + '\')"></div>';
-    }
-    // Trang lỗi ảnh: thử sửa SVG, không được thì hiện trang nền tối có chú thích thay vì trắng trơn
-    function checkPages() {
-      pages.forEach(function (src, i) {
+    /* ---- tải ảnh, đọc kích thước thật ---- */
+    function loadPage(src, retry) {
+      return new Promise(function (res) {
         var img = new Image();
+        img.onload = function () { res({ src: src, w: img.naturalWidth || 500, h: img.naturalHeight || 700 }); };
         img.onerror = function () {
-          repairSvg(src).then(function (u) { blobs.push(u); if (dead) URL.revokeObjectURL(u); else pages[i] = u; }, function () { missing[i] = true; })
-            .then(function () { if (!dead) build(); });
+          if (retry) return res({ missing: true });
+          repairSvg(src).then(function (u) { blobs.push(u); return loadPage(u, true); }).then(res, function () { res({ missing: true }); });
         };
         img.src = src;
       });
     }
-    function layout() {
-      var aw = stage.clientWidth - 36, ah = stage.clientHeight - 36, cols = single ? 1 : 2;
-      var pw = Math.max(80, Math.min(ah * ratio, aw / cols)) * zoom, ph = pw / ratio;
-      book.style.setProperty("--pw", pw + "px"); book.style.setProperty("--ph", ph + "px");
-      wrap.style.width = pw * cols + "px"; wrap.style.height = ph + "px"; wrap.dataset.pw = pw;
-      place();
-    }
-    function span() {
-      var pw = +wrap.dataset.pw, n = leaves.length;
-      if (single) return [0, pw, 0];
-      if (flipped === 0 || flipped === n) return [pw / 2, pw * 1.5, flipped === 0 ? -pw / 2 : pw / 2];
-      return [0, pw * 2, 0];
-    }
-    function place() {
-      var pw = +wrap.dataset.pw, s = span(), w = pw * 0.22;
-      book.style.transform = "translateX(" + s[2] + "px)";
-      var pv = $("#fb-hit-prev", el), nx = $("#fb-hit-next", el);
-      pv.style.left = s[0] + "px"; pv.style.width = w + "px"; nx.style.left = s[1] - w + "px"; nx.style.width = w + "px";
-      pv.disabled = flipped === 0; nx.disabled = flipped >= leaves.length - (single ? 1 : 0);
-    }
-    function update(initial) {
-      var n = leaves.length, top = n + 5;
-      els.forEach(function (l, i) {
-        var f = i < flipped;
-        if (l.classList.contains("flipped") !== f && !initial) l.style.zIndex = top;
-        else if (initial) l.style.zIndex = f ? i : n - i;
-        l.classList.toggle("flipped", f);
+    Promise.all((p.pages || []).map(function (s) { return loadPage(s); })).then(function (list) {
+      if (dead) { blobs.forEach(function (u) { URL.revokeObjectURL(u); }); return; }
+      var first = list.filter(function (g) { return !g.missing; })[0];
+      ratio = p.pageRatio || (first ? first.w / first.h : ratio);
+      list.forEach(function (g, i) {
+        if (!g.missing && Math.abs(g.w / g.h / ratio - 2) < 0.08) pages.push({ src: g.src, half: 0 }, { src: g.src, half: 1 });
+        else { g.file = i + 1; pages.push(g); }
       });
-      clearTimeout(zTimer);
-      zTimer = setTimeout(function () { els.forEach(function (l, i) { l.style.zIndex = i < flipped ? i : n - i; }); }, 880);
-      var N = pages.length, t;
-      if (single) t = pad2(flipped + 1) + " / " + pad2(N);
-      else if (flipped === 0) t = "01 / " + pad2(N);
-      else if (flipped * 2 + 1 > N) t = pad2(flipped * 2) + " / " + pad2(N);
-      else t = pad2(flipped * 2) + "–" + pad2(flipped * 2 + 1) + " / " + pad2(N);
-      num.textContent = t;
-      place();
-      $("#fb-prev", el).disabled = flipped === 0;
-      $("#fb-next", el).disabled = single ? flipped >= leaves.length - 1 : flipped >= leaves.length;
+      $("#fb-msg", el).remove(); wrap.style.visibility = ""; count(); layout();
+    });
+
+    function count() { n = single ? pages.length : Math.ceil(pages.length / 2); }
+    function front(k) { return single ? k : k * 2; }
+    function back(k) { return single ? -1 : k * 2 + 1; }
+
+    /* ---- vẽ trang i lên phần tử, dịch offX px (dùng cho từng dải) ---- */
+    function paint(node, i, offX) {
+      var g = pages[i], s = node.style;
+      node.classList.toggle("missing", !!(g && g.missing)); node.classList.toggle("blank", !g);
+      if (offX == null) node.textContent = g && g.missing ? "Không tải được ảnh trang " + g.file : "";
+      if (!g || g.missing) { s.backgroundImage = "none"; return; }
+      var dw = pw, dh = ph;
+      if (g.half == null) { var k = Math.min(pw / g.w, ph / g.h); dw = g.w * k; dh = g.h * k; if (pw - dw < 1.5) dw = pw; if (ph - dh < 1.5) dh = ph; }
+      s.backgroundImage = 'url("' + g.src.replace(/["\\\n]/g, encodeURIComponent) + '")';
+      s.backgroundSize = (g.half == null ? dw : dw * 2) + "px " + dh + "px";
+      s.backgroundPosition = ((pw - dw) / 2 - (g.half === 1 ? dw : 0) - (offX || 0)) + "px " + (ph - dh) / 2 + "px";
+    }
+    function layout() {
+      if (!n) return;
+      var cols = single ? 1 : 2, aw = stage.clientWidth - 40, ah = stage.clientHeight - (single ? 30 : 64);
+      pw = Math.round(Math.max(80, Math.min(ah * ratio, aw / cols)) * zoom); ph = Math.round(pw / ratio);
+      book.className = "fb-book" + (single ? " single" : "");
+      book.style.setProperty("--pw", pw + "px"); book.style.setProperty("--ph", ph + "px");
+      wrap.style.width = pw * cols + "px"; wrap.style.height = ph + "px";
+      if (L) mount(); else rest();
+    }
+    function stack(c) { var o = []; for (var j = 1; j <= Math.min(5, c); j++) o.push(j * 1.2 + "px " + j * 0.8 + "px 0 " + (j % 2 ? "#cfc8b4" : "#f1ecdd")); return o.join(","); }
+    function setPages(l, r) { // l, r = số thứ tự tờ nằm bên trái / bên phải
+      leftEl.hidden = single || l < 0; rightEl.hidden = r >= n;
+      if (!leftEl.hidden) { paint(leftEl, back(l)); leftEl.style.boxShadow = stack(l).replace(/(^|,)([\d.]+px)/g, "$1-$2"); }
+      if (!rightEl.hidden) { paint(rightEl, front(r)); rightEl.style.boxShadow = stack(n - 1 - r); }
+    }
+    function shift(c) { return single ? 0 : c === 0 ? -pw / 2 : c === n ? pw / 2 : 0; }
+    function last() { return single ? n - 1 : n; }
+    function rest() {
+      leafEl.hidden = true; leafEl.innerHTML = ""; strips = []; setPages(cur - 1, cur);
+      book.style.transform = "translateX(" + shift(cur) + "px)"; book.style.setProperty("--cast", 0); label();
+    }
+    function label() {
+      var N = pages.length, a = front(cur), t;
+      if (single) t = pad2(cur + 1); else if (cur === 0) t = "01"; else t = pad2(a) + (a < N ? "–" + pad2(a + 1) : "");
+      num.textContent = t + " / " + pad2(N);
+      $("#fb-prev", el).disabled = cur === 0; $("#fb-next", el).disabled = cur >= last();
+    }
+
+    /* ---- tờ đang lật ---- */
+    function mount() {
+      var w = pw / STRIPS, parent = leafEl; leafEl.innerHTML = ""; strips = [];
+      for (var i = 0; i < STRIPS; i++) {
+        var s = document.createElement("div"), f = document.createElement("div"), b = document.createElement("div"), sw = w + (i < STRIPS - 1 ? 0.7 : 0);
+        s.className = "fb-strip"; f.className = "fb-face"; b.className = "fb-face back";
+        s.style.left = (i ? w : 0) + "px"; s.style.width = f.style.width = b.style.width = sw + "px";
+        paint(f, front(L.k), i * w); paint(b, back(L.k), pw - i * w - sw);
+        s.appendChild(f); s.appendChild(b); parent.appendChild(s); parent = s; strips.push([s, f, b]);
+      }
+      leafEl.hidden = false; setPages(L.k - 1, L.k + 1); pose();
+    }
+    function angles(t) { var a = Math.pow(t, CURL) * 180, e = (1 - Math.pow(1 - t, CURL)) * 180; return function (i) { return a + (e - a) * i / (STRIPS - 1); }; }
+    function edgeX(t) { var a = angles(t), x = 0; for (var i = 0; i < STRIPS; i++) x += Math.cos(a(i) * Math.PI / 180); return x / STRIPS; }
+    function solve(x) { var lo = 0, hi = 1; for (var i = 0; i < 16; i++) { var m = (lo + hi) / 2; if (edgeX(m) > x) lo = m; else hi = m; } return (lo + hi) / 2; }
+    function pose() {
+      var a = angles(L.t), prev = 0;
+      strips.forEach(function (s, i) {
+        var d = a(i), sh = Math.sin(d * Math.PI / 180), sn = Math.sin(a(Math.min(i + 1, STRIPS - 1)) * Math.PI / 180); s[0].style.transform = "rotateY(" + (prev - d).toFixed(3) + "deg)"; prev = d;
+        s[1].style.setProperty("--a", (sh * 0.32).toFixed(3)); s[1].style.setProperty("--b", (sn * 0.32).toFixed(3)); // chuyển sáng tối liền mạch giữa các dải
+        s[2].style.setProperty("--a", (sn * 0.24).toFixed(3)); s[2].style.setProperty("--b", (sh * 0.24).toFixed(3));
+      });
+      var s0 = shift(L.k), s1 = shift(L.k + 1);
+      book.style.transform = "translateX(" + (s0 + (s1 - s0) * L.t).toFixed(2) + "px)";
+      book.style.setProperty("--cast", Math.sin(L.t * Math.PI).toFixed(3));
+    }
+    function begin(k, t) { L = { k: k, t: t, target: t, mode: "follow" }; mount(); }
+    function settle(to) { L.mode = "settle"; L.from = L.t; L.to = to; L.t0 = performance.now(); L.dur = calm ? 1 : 380 + 620 * Math.abs(to - L.t); if (to !== (cur > L.k ? 1 : 0)) cur = L.k + to; label(); run(); }
+    function finish() { cur = L.k + L.to; L = null; rest(); }
+    function run() { if (!raf) raf = requestAnimationFrame(tick); }
+    function tick(now) {
+      raf = 0; if (dead || !L) return;
+      if (L.mode === "settle") {
+        var q = clamp((now - L.t0) / L.dur, 0, 1), e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+        L.t = L.from + (L.to - L.from) * e;
+        if (q >= 1) { finish(); return; }
+      } else L.t += (L.target - L.t) * 0.3;
+      pose();
+      if (L.mode === "settle" || Math.abs(L.target - L.t) > 0.0005) run();
     }
     function go(d) {
-      var max = single ? leaves.length - 1 : leaves.length;
-      var nf = clamp(flipped + d, 0, max); if (nf === flipped) return; flipped = nf; update();
+      if (!n) return;
+      if (L && L.mode === "settle") finish();
+      var k = d > 0 ? cur : cur - 1;
+      if (cur + d < 0 || cur + d > last()) return;
+      if (L && L.k !== k) { L = null; rest(); }
+      if (!L) begin(k, d > 0 ? 0 : 1);
+      settle(d > 0 ? 1 : 0);
     }
-    $("#fb-prev", el).onclick = $("#fb-hit-prev", el).onclick = function () { go(-1); };
-    $("#fb-next", el).onclick = $("#fb-hit-next", el).onclick = function () { go(1); };
+    function can(d) { return cur + d >= 0 && cur + d <= last(); }
+
+    /* ---- kéo bằng chuột / ngón tay ---- */
+    function side(e) { var r = wrap.getBoundingClientRect(), c = r.left + (single ? 0 : pw + shift(cur)); return { d: e.clientX >= c + (single ? pw * 0.3 : 0) ? 1 : -1, x: Math.abs(e.clientX - c) / pw, inY: e.clientY > r.top && e.clientY < r.bottom }; }
+    stage.addEventListener("pointerdown", function (e) {
+      if (!n || e.button) return;
+      if (zoom !== 1 && e.pointerType !== "mouse") { drag = { tap: true, x: e.clientX, y: e.clientY, pan: true }; return; }
+      if (zoom === 1 && L && L.mode === "settle") finish();
+      var s = side(e);
+      drag = { x: e.clientX, y: e.clientY, sl: stage.scrollLeft, st: stage.scrollTop, d: s.d, on: s.inY && s.x <= 1.03, pan: zoom !== 1, tap: true, v: 0, px: e.clientX, pt: e.timeStamp };
+      if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId);
+    });
+    stage.addEventListener("pointermove", function (e) {
+      if (!drag) { peek(e); return; }
+      var dx = e.clientX - drag.x;
+      if (Math.abs(dx) + Math.abs(e.clientY - drag.y) > 6) drag.tap = false;
+      if (drag.pan) { if (e.pointerType === "mouse") { stage.scrollLeft = drag.sl - dx; stage.scrollTop = drag.st - (e.clientY - drag.y); } return; }
+      if (drag.tap || !drag.on) return;
+      if (!drag.leaf) {
+        if (single) drag.d = dx < 0 ? 1 : -1;
+        if (!can(drag.d)) { drag.on = false; return; }
+        var k = drag.d > 0 ? cur : cur - 1;
+        if (L && L.k !== k) { L = null; rest(); }
+        if (!L) begin(k, drag.d > 0 ? 0 : 1);
+        L.mode = "follow"; drag.leaf = true;
+      }
+      drag.v = 0.6 * drag.v + 0.4 * (e.clientX - drag.px) / Math.max(1, e.timeStamp - drag.pt); drag.px = e.clientX; drag.pt = e.timeStamp;
+      L.target = solve(clamp((drag.d > 0 ? 1 : -1) + dx / pw, -1, 1)); run();
+    });
+    function up(e) {
+      var g = drag; drag = null; if (!g) return;
+      if (g.leaf && L) { var fwd = g.d > 0, done = fwd ? L.target > 0.33 : L.target < 0.67; if (Math.abs(g.v) > 0.45) done = fwd ? g.v < 0 : g.v > 0; settle(e.type === "pointercancel" ? (fwd ? 0 : 1) : done === fwd ? 1 : 0); }
+      else if (g.tap && g.on && !g.pan && e.type === "pointerup") go(g.d);
+    }
+    stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+    // Rê chuột tới mép ngoài: góc giấy hơi nhấc lên để mời kéo
+    function peek(e) {
+      if (!n || e.pointerType !== "mouse" || zoom !== 1 || calm || (L && L.mode === "settle")) return;
+      var s = side(e), ok = s.inY && s.x > 0.8 && s.x < 1.05 && can(s.d), k = s.d > 0 ? cur : cur - 1;
+      stage.style.cursor = s.inY && s.x < 1.03 && can(s.d) ? "grab" : "";
+      if (ok) { if (L && L.k !== k) { L = null; rest(); } if (!L) begin(k, s.d > 0 ? 0 : 1); L.target = s.d > 0 ? 0.1 : 0.9; run(); }
+      else if (L) settle(cur > L.k ? 1 : 0);
+    }
+    stage.addEventListener("pointerleave", function () { if (!drag && L && L.mode === "follow") settle(cur > L.k ? 1 : 0); });
+
+    $("#fb-prev", el).onclick = function () { go(-1); };
+    $("#fb-next", el).onclick = function () { go(1); };
     $("#fb-zoom", el).onclick = function () {
-      zoom = zoom === 1 ? 1.9 : 1; this.textContent = zoom === 1 ? "🔍 Phóng to" : "🔍 Thu nhỏ"; this.classList.toggle("is-on", zoom !== 1); stage.classList.toggle("zoomed", zoom !== 1); layout();
+      if (!n) return;
+      zoom = zoom === 1 ? 1.9 : 1; this.textContent = zoom === 1 ? "🔍 Phóng to" : "🔍 Thu nhỏ"; this.classList.toggle("is-on", zoom !== 1); stage.classList.toggle("zoomed", zoom !== 1); stage.style.cursor = ""; layout();
+      if (zoom !== 1) { stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2; stage.scrollTop = 0; }
     };
-    var onRes = function () { if (dead) return; if (mq.matches !== single) { single = mq.matches; flipped = single ? Math.min(flipped * 2, pages.length - 1) : Math.floor(flipped / 2); build(); } else layout(); };
-    window.addEventListener("resize", onRes);
-    build(); checkPages();
-    // swipe
-    var sx = null;
-    book.addEventListener("pointerdown", function (e) { sx = e.clientX; });
-    book.addEventListener("pointerup", function (e) { if (sx != null && Math.abs(e.clientX - sx) > 50) go(e.clientX < sx ? 1 : -1); sx = null; });
+    var ro = new ResizeObserver(function () {
+      if (dead || !n) return;
+      if (mq.matches !== single) { if (L) { L = null; } var at = front(cur); single = mq.matches; count(); cur = clamp(single ? at : Math.ceil(at / 2), 0, last()); }
+      layout(); label();
+    });
+    ro.observe(stage);
     return {
       onKey: function (e) { if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); } else if (e.key === "ArrowRight") { go(1); e.preventDefault(); } },
-      destroy: function () { dead = true; clearTimeout(zTimer); window.removeEventListener("resize", onRes); blobs.forEach(function (u) { URL.revokeObjectURL(u); }); }
+      destroy: function () { dead = true; cancelAnimationFrame(raf); ro.disconnect(); blobs.forEach(function (u) { URL.revokeObjectURL(u); }); }
     };
   }
 
@@ -274,6 +370,7 @@
     var m = p.model, dead = false, raf = 0, ro, renderer, scene, controls;
     el.innerHTML = '<div class="vstage td-stage" id="td-stage"><div class="td-msg" id="td-msg">Đang tải khối 3D…</div></div><div class="vhint">KÉO ĐỂ XOAY · CUỘN / CHỤM ĐỂ ZOOM</div>' +
       bar([{ items: [{ id: "td-auto", text: "⏸ Dừng xoay", on: true }, { id: "td-reset", text: "↺ Reset góc nhìn" }] },
+        { label: "XEM MẶT", items: [{ text: "Trước", data: "front" }, { text: "Hông", data: "side" }, { text: "Sau", data: "back" }, { text: "Đáy", data: "bottom" }] },
         { label: "ÁNH SÁNG", items: [{ text: "Studio dịu", data: "studio", on: true }, { text: "Đèn ấm nổi khối", data: "warm" }] }]);
     var stage = $("#td-stage", el), msg = $("#td-msg", el);
 
@@ -293,7 +390,7 @@
       camera.position.copy(home);
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
-      controls.minDistance = 4; controls.maxDistance = 16; controls.maxPolarAngle = Math.PI * 0.58;
+      controls.minDistance = 4; controls.maxDistance = 16; controls.maxPolarAngle = Math.PI; // xoay được xuống tận mặt đáy
       controls.autoRotate = true; controls.autoRotateSpeed = 2.2; controls.target.set(0, 0.2, 0);
 
       var hemi = new THREE.HemisphereLight(0xffffff, 0x334433, 0.9), key = new THREE.DirectionalLight(0xffffff, 1.1), fill = new THREE.DirectionalLight(0xffffff, 0.4);
@@ -301,6 +398,7 @@
       var sc = key.shadow.camera; sc.left = -5; sc.right = 5; sc.top = 5; sc.bottom = -5; sc.near = 1; sc.far = 20;
       fill.position.set(-4, 2, -3); scene.add(hemi, key, fill);
       var rim = new THREE.DirectionalLight(0xa3c882, 0); rim.position.set(2, 3, -5); scene.add(rim);
+      var under = new THREE.DirectionalLight(0xffffff, 0.75); under.position.set(0, -6, 0); scene.add(under); // chỉ rọi mặt đáy
       function setLight(k) {
         if (k === "warm") { hemi.intensity = 0.28; hemi.color.set(0xffe2bd); key.color.set(0xffc27a); key.intensity = 1.9; key.position.set(-5, 3, 3.5); fill.intensity = 0.12; rim.intensity = 0.9; }
         else { hemi.intensity = 0.9; hemi.color.set(0xffffff); key.color.set(0xffffff); key.intensity = 1.1; key.position.set(3, 6, 4); fill.intensity = 0.4; rim.intensity = 0; }
@@ -308,7 +406,7 @@
       var floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.45 }));
       floor.rotation.x = -Math.PI / 2; floor.position.y = -H / 2 - 0.002; floor.receiveShadow = true; scene.add(floor);
 
-      var f = m.faces || {}, names = ["front", "back", "side", "top"].filter(function (k) { return f[k]; });
+      var f = m.faces || {}, names = ["front", "back", "side", "top", "bottom"].filter(function (k) { return f[k]; });
       return Promise.all(names.map(function (k) { return loadTexture(f[k], renderer); })).then(function (ts) {
         if (dead) { ts.forEach(function (t) { t.dispose(); }); return; }
         var T = {}; names.forEach(function (k, i) { T[k] = ts[i]; });
@@ -324,14 +422,39 @@
 
         var auto = $("#td-auto", el);
         auto.onclick = function () { controls.autoRotate = !controls.autoRotate; auto.textContent = controls.autoRotate ? "⏸ Dừng xoay" : "▶ Tự xoay"; auto.classList.toggle("is-on", controls.autoRotate); };
-        $("#td-reset", el).onclick = function () { camera.position.copy(home); controls.target.set(0, 0.2, 0); controls.update(); };
+        function stopAuto() { if (controls.autoRotate) auto.onclick(); }
+        var VIEW = { front: [0, 1.45], side: [Math.PI / 2, 1.45], back: [Math.PI, 1.45], bottom: [0.35, 2.72] }, fly = 0;
+        function flyTo(theta, phi, dist) {
+          cancelAnimationFrame(fly); stopAuto();
+          var a = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), t0 = performance.now();
+          var dt = Math.atan2(Math.sin(theta - a.theta), Math.cos(theta - a.theta));
+          (function go() {
+            if (dead) return;
+            var q = Math.min(1, (performance.now() - t0) / 800), e = 1 - Math.pow(1 - q, 3);
+            camera.position.setFromSphericalCoords(a.radius + (dist - a.radius) * e, a.phi + (phi - a.phi) * e, a.theta + dt * e).add(controls.target);
+            if (q < 1) fly = requestAnimationFrame(go);
+          })();
+        }
+        $("#td-reset", el).onclick = function () { var h = new THREE.Spherical().setFromVector3(home.clone().sub(controls.target)); flyTo(h.theta, h.phi, h.radius); };
+        el.querySelectorAll(".vgroup")[1].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (b) flyTo(VIEW[b.dataset.v][0], VIEW[b.dataset.v][1], home.length()); });
+        stage.addEventListener("pointerdown", function () { cancelAnimationFrame(fly); });
         $(".vbar .vgroup:last-child", el).addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); setLight(b.dataset.v); });
-        var ph = $("#td-stage", el); ph.addEventListener("pointerdown", function () { /* người dùng chủ động xoay */ });
       });
     }
 
+    // Đáy túi chưa có ảnh: vẽ nếp gấp và mép dán như túi giấy thật
+    function foldedBottom(W, D, color) {
+      var c = document.createElement("canvas"), k = 1024 / W; c.width = 1024; c.height = Math.round(D * k);
+      var x = c.getContext("2d"), w = c.width, h = c.height, i = h / 2;
+      x.fillStyle = color || "#dddddd"; x.fillRect(0, 0, w, h);
+      x.fillStyle = "rgba(0,0,0,.07)"; x.beginPath(); x.moveTo(0, 0); x.lineTo(i, i); x.lineTo(0, h); x.moveTo(w, 0); x.lineTo(w - i, i); x.lineTo(w, h); x.fill();
+      x.fillStyle = "rgba(255,255,255,.14)"; x.fillRect(i * 0.55, h * 0.40, w - i * 1.1, h * 0.6);
+      x.strokeStyle = "rgba(0,0,0,.28)"; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(0, 0); x.lineTo(i, i); x.lineTo(0, h); x.moveTo(w, 0); x.lineTo(w - i, i); x.lineTo(w, h); x.moveTo(i * 0.4, h * 0.40); x.lineTo(w - i * 0.4, h * 0.40); x.stroke();
+      var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;
+    }
     function buildBox(g, mat, T, W, H, D) {
-      var side = mat(T.side), mats = [side, side, mat(T.top), mat(null), mat(T.front), mat(T.back)];
+      var side = mat(T.side), mats = [side, side, mat(T.top), mat(T.bottom), mat(T.front), mat(T.back)];
       g.add(new THREE.Mesh(new THREE.BoxGeometry(W, H, D), mats));
     }
     function buildBag(g, mat, T, W, H, D, model) {
@@ -344,7 +467,7 @@
         var mt = mat(T.side); mt.flatShading = true;
         var s = new THREE.Mesh(geo, mt); s.position.x = sg * W / 2; s.rotation.y = sg * Math.PI / 2; g.add(s);
       });
-      var bottom = new THREE.Mesh(new THREE.PlaneGeometry(W, D), mat(null)); bottom.rotation.x = Math.PI / 2; bottom.position.y = -H / 2 + 0.003; g.add(bottom);
+      var bottom = new THREE.Mesh(new THREE.PlaneGeometry(W, D), mat(T.bottom || foldedBottom(W, D, model.color))); bottom.rotation.x = Math.PI / 2; bottom.position.y = -H / 2 + 0.003; g.add(bottom);
       var hm = new THREE.MeshStandardMaterial({ color: model.handleColor || "#2E4A27", roughness: 0.8 });
       [1, -1].forEach(function (sg) {
         var z = sg * (D / 2 - 0.03), y0 = H / 2 - H * 0.05, a = W * 0.22;
@@ -369,39 +492,125 @@
   }
 
   /* ============ 3. FLAT INTERACTIVE ============ */
+  /* Mặt vải: một lưới lò xo tính trên CPU (z = độ lún), WebGL2 dùng lưới đó để kéo giãn ảnh và đổ sáng.
+     Máy không có WebGL2 hoặc mở bằng file:// thì tự dùng ảnh thường, vẫn nghiêng theo chuột. */
+  function clothSurface(art, img) {
+    var cv = document.createElement("canvas"), gl = cv.getContext("webgl2", { premultipliedAlpha: true, alpha: true });
+    if (!gl) return null;
+    var VS = "#version 300 es\nin vec2 p;out vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+    var FS = "#version 300 es\nprecision highp float;in vec2 uv;out vec4 o;uniform sampler2D img,hf;uniform vec2 asp;uniform float finish,lit,gx;" +
+      "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}" +
+      "float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}" +
+      "void main(){vec2 e=min(uv,1.-uv)*asp;float m=smoothstep(0.,.07,min(e.x,e.y));vec2 d=texture(hf,uv).yz;" +
+      "vec4 c=texture(img,clamp(uv+d*.030*m/asp,0.,1.));vec3 n=normalize(vec3(-d*.55,1.)),l=normalize(vec3(-.45,.6,.8));" +
+      "float s=clamp(dot(n,l)/l.z,.35,1.7);vec3 k=c.rgb;" +
+      "if(finish<.5)k=mix(k,vec3(dot(k,vec3(.3,.59,.11))),.05)*mix(1.,s,.8);" +
+      "else if(finish<1.5){k*=mix(1.,s,.9);float b=uv.x+(uv.y-.5)*.35+n.x*.9-gx;k+=c.a*(.30*exp(-b*b*90.)+.55*pow(max(dot(n,normalize(l+vec3(0,0,1))),0.),70.)*step(.02,length(d)));}" +
+      "else{float g=ns(uv*asp*vec2(260.,40.))*.5+ns(uv*asp*vec2(50.,300.))*.5;k*=mix(1.,s,.8)*(.86+.22*g);}" +
+      "k*=mix(1.,1.2,lit);o=vec4(min(k,vec3(c.a)),c.a);}";
+    function sh(t, s) { var x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var U = function (k) { return gl.getUniformLocation(pr, k); }, uF = U("finish"), uL = U("lit"), uG = U("gx");
+    var nw = img.naturalWidth || 1200, nh = img.naturalHeight || 800, long = Math.max(nw, nh), ar = nw / nh;
+    // Ảnh in rất lớn được thu về tối đa 4096px; SVG được phóng lên cho nét
+    var want = Math.min(Math.max(long, 2000), 4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)), src = document.createElement("canvas");
+    src.width = Math.max(1, Math.round(nw * want / long)); src.height = Math.max(1, Math.round(nh * want / long)); src.getContext("2d").drawImage(img, 0, 0, src.width, src.height);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    function tex(unit, min) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); }
+    tex(0, gl.LINEAR_MIPMAP_LINEAR);
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); } catch (e) { return null; } // file:// chặn đọc ảnh
+    gl.generateMipmap(gl.TEXTURE_2D); src.width = src.height = 1;
+    tex(1, gl.LINEAR); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.uniform1i(U("img"), 0); gl.uniform1i(U("hf"), 1);
+    var G = 80, W = ar >= 1 ? G : Math.max(14, Math.round(G * ar)), H = ar >= 1 ? Math.max(14, Math.round(G / ar)) : G, z = new Float32Array(W * H), v = new Float32Array(W * H), buf = new Float32Array(W * H * 4);
+    gl.uniform2f(U("asp"), ar >= 1 ? 1 : ar, ar >= 1 ? 1 / ar : 1);
+    var R = Math.max(3.2, Math.min(W, H) * 0.25), calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    art.appendChild(cv); art.classList.add("cloth");
+
+    function step(ptr, now) {
+      var x, y, i, cx = ptr.x * (W - 1), cy = (1 - ptr.y) * (H - 1), dep = ptr.down ? 3.6 : 1.9;
+      for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) {
+        i = y * W + x;
+        var a = 0.22 * (z[i - 1] + z[i + 1] + z[i - W] + z[i + W] - 4 * z[i]) - 0.004 * z[i];
+        if (!calm) a += 0.006 * Math.sin(x * 0.16 + now * 0.0013) * Math.sin(y * 0.13 - now * 0.0009 + x * 0.05); // gió nhẹ
+        if (ptr.on) { var q = ((x - cx) * (x - cx) + (y - cy) * (y - cy)) / (R * R); if (q < 6) { var g = Math.exp(-q); a += (-dep - z[i]) * g * 0.10; } }
+        v[i] = (v[i] + a) * 0.91;
+      }
+      for (i = 0; i < z.length; i++) z[i] += v[i];
+    }
+    return {
+      draw: function (ptr, now, finish, lit, gx) {
+        step(ptr, now); step(ptr, now);
+        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+          var i = y * W + x, l = x ? i - 1 : i, r = x < W - 1 ? i + 1 : i, d = y ? i - W : i, u = y < H - 1 ? i + W : i;
+          buf[i * 4] = z[i]; buf[i * 4 + 1] = z[r] - z[l]; buf[i * 4 + 2] = z[u] - z[d];
+        }
+        gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.FLOAT, buf);
+        gl.uniform1f(uF, finish); gl.uniform1f(uL, lit); gl.uniform1f(uG, gx);
+        gl.viewport(0, 0, cv.width, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      },
+      size: function (w, h) { var k = Math.min(window.devicePixelRatio || 1, 2); cv.width = Math.max(1, Math.round(w * k)); cv.height = Math.max(1, Math.round(h * k)); },
+      destroy: function () { var x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); }
+    };
+  }
+
   function flatViewer(el, p) {
     el.innerHTML = '<div class="vstage fl-stage" id="fl-stage" data-mode="flat"><div class="fl-card" id="fl-card" data-mode="flat" data-finish="matte">' +
-      '<div class="fl-art"><img src="' + esc(p.image) + '" alt="' + esc(p.title) + '" draggable="false"><i class="fl-matte"></i><i class="fl-tex"></i><i class="fl-gloss"></i><i class="fl-sheen"></i></div></div>' +
-      (p.sizeLabel ? '<span class="fl-size">' + esc(p.sizeLabel) + "</span>" : "") + "</div>" +
+      '<div class="fl-art"><img alt="' + esc(p.title) + '" draggable="false"><i class="fl-matte"></i><i class="fl-tex"></i><i class="fl-gloss"></i><i class="fl-sheen"></i></div></div>' +
+      (p.sizeLabel ? '<span class="fl-size">' + esc(p.sizeLabel) + "</span>" : "") + '</div><div class="vhint">RÊ CHUỘT ĐỂ ẤN VÀO MẶT VẢI · GIỮ CHUỘT ĐỂ ẤN SÂU</div>' +
       bar([{ label: "BỀ MẶT", items: [{ text: "Cán mờ", data: "matte", on: true }, { text: "Cán bóng", data: "gloss" }, { text: "Giấy mỹ thuật", data: "tex" }] },
         { label: "TRƯNG BÀY", items: [{ text: "Xem phẳng", data: "flat", on: true }, { text: "Hộp đèn Backlit", data: "backlit" }, { text: "Khung trưng bày", data: "frame" }] }]);
-    var stage = $("#fl-stage", el), card = $("#fl-card", el), raf = 0, nx = 0, ny = 0, tx = 0, ty = 0, active = false;
+    var stage = $("#fl-stage", el), card = $("#fl-card", el), art = $(".fl-art", el), img = $("img", art), raf = 0, nx = 0, ny = 0, tx = 0, ty = 0, dead = false, cloth = null, blob;
+    var ptr = { on: false, down: false, x: 0.5, y: 0.5 }, FIN = { matte: 0, gloss: 1, tex: 2 };
     var groups = el.querySelectorAll(".vgroup");
     groups[0].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); card.dataset.finish = b.dataset.v; });
     groups[1].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); card.dataset.mode = stage.dataset.mode = b.dataset.v; });
-    function frame() {
-      tx += (nx - tx) * 0.15; ty += (ny - ty) * 0.15;
-      card.style.transform = "rotateX(" + (-ty * 9).toFixed(2) + "deg) rotateY(" + (tx * 12).toFixed(2) + "deg)";
+    // Khung tự tính theo tỉ lệ thật của ảnh: ngang, dọc, vuông hay rất dài đều nằm trọn trong khung xem
+    function fit() {
+      if (!img.naturalWidth && !img.complete) return;
+      var r = (img.naturalWidth || 3) / (img.naturalHeight || 2), aw = stage.clientWidth - (stage.clientWidth < 600 ? 60 : 110), ah = stage.clientHeight - 110, w = Math.max(40, Math.min(aw, ah * r));
+      art.style.width = w + "px"; art.style.height = w / r + "px"; if (cloth) cloth.size(w, w / r);
+    }
+    img.onload = function () { if (dead || cloth) return; fit(); cloth = clothSurface(art, img); fit(); };
+    img.onerror = function () {
+      if (blob) { art.innerHTML = '<div class="td-msg" style="position:static;line-height:1.5">Không tải được ảnh. Dùng file JPG, PNG, WebP hoặc SVG.</div>'; return; }
+      blob = "x"; repairSvg(p.image).then(function (u) { blob = u; if (dead) URL.revokeObjectURL(u); else img.src = u; }, function () { img.onerror(); });
+    };
+    img.src = p.image;
+    function frame(now) {
+      if (dead) return; raf = requestAnimationFrame(frame);
+      tx += (nx - tx) * 0.12; ty += (ny - ty) * 0.12; var k = cloth ? 0.4 : 1;
+      card.style.transform = "rotateX(" + (-ty * 9 * k).toFixed(2) + "deg) rotateY(" + (tx * 12 * k).toFixed(2) + "deg)";
       card.style.setProperty("--mx", ((tx + 1) * 50).toFixed(1) + "%"); card.style.setProperty("--my", ((ty + 1) * 50).toFixed(1) + "%");
       card.style.setProperty("--gx", (15 + (tx + 1) * 35).toFixed(1) + "%");
-      if (active || Math.abs(nx - tx) + Math.abs(ny - ty) > 0.003) raf = requestAnimationFrame(frame); else raf = 0;
+      if (cloth) cloth.draw(ptr, now, FIN[card.dataset.finish], card.dataset.mode === "backlit" ? 1 : 0, 0.15 + (tx + 1) * 0.35);
     }
-    function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-    stage.addEventListener("pointermove", function (e) {
-      var r = stage.getBoundingClientRect();
-      nx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1); ny = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1); active = true; kick();
-    });
-    stage.addEventListener("pointerleave", function () { nx = ny = 0; active = false; kick(); });
-    stage.style.touchAction = "none"; nx = -0.25; ny = -0.1; kick();
-    return { destroy: function () { cancelAnimationFrame(raf); } };
+    raf = requestAnimationFrame(frame);
+    function move(e) {
+      var r = stage.getBoundingClientRect(), a = art.getBoundingClientRect();
+      nx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1); ny = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+      ptr.x = (e.clientX - a.left) / a.width; ptr.y = (e.clientY - a.top) / a.height; ptr.on = ptr.x > 0 && ptr.x < 1 && ptr.y > 0 && ptr.y < 1;
+    }
+    function off() { nx = ny = 0; ptr.on = ptr.down = false; }
+    stage.addEventListener("pointermove", move);
+    stage.addEventListener("pointerdown", function (e) { move(e); ptr.down = true; });
+    stage.addEventListener("pointerup", function (e) { ptr.down = false; if (e.pointerType !== "mouse") off(); });
+    stage.addEventListener("pointercancel", off); stage.addEventListener("pointerleave", off);
+    stage.style.touchAction = "none";
+    var ro = new ResizeObserver(function () { if (!dead) fit(); }); ro.observe(stage);
+    return { destroy: function () { dead = true; cancelAnimationFrame(raf); ro.disconnect(); if (cloth) cloth.destroy(); if (blob && blob !== "x") URL.revokeObjectURL(blob); } };
   }
 
   /* ============ 4. HASHTAG SCALE ============ */
   function hashtagViewer(el, p) {
     var Wc = p.widthCm || 40, Hc = p.heightCm || 20, L = p.handleCm || 18, TH = (p.thicknessMm || 5) / 10;
-    var state = { rulers: false, ref: "none", scene: "bokeh" }, dead = false, raf = 0, nx = 0.35, ny = -0.1, tx = 0.35, ty = -0.1, tag;
-    el.innerHTML = '<div class="vstage hs-stage" id="hs-stage" data-scene="bokeh"><div class="hs-world" id="hs-world"></div></div><div class="vhint">RÊ CHUỘT ĐỂ NGHIÊNG · 5MM FORMEX</div>' +
-      bar([{ items: [{ id: "hs-ruler", text: "📏 Thước đo cm" }] },
+    var state = { rulers: false, ref: "none", scene: "bokeh" }, dead = false, raf = 0, calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches, ang = -20, tilt = 0, vel = 0, spin = !calm, goal = null, drag = null, prev = 0, tag, side;
+    el.innerHTML = '<div class="vstage hs-stage" id="hs-stage" data-scene="bokeh"><div class="hs-world" id="hs-world"></div></div><div class="vhint">KÉO ĐỂ XOAY 360° · FORMEX ' + (p.thicknessMm || 5) + 'MM</div>' +
+      bar([{ items: [{ id: "hs-spin", text: spin ? "⏸ Dừng xoay" : "▶ Tự xoay", on: spin }, { id: "hs-front", text: "Mặt trước" }, { id: "hs-back", text: "Mặt sau" }] }, { items: [{ id: "hs-ruler", text: "📏 Thước đo cm" }] },
         { label: "ĐỐI CHIẾU", items: [{ text: "Không", data: "none", on: true }, { text: "Khổ A4", data: "a4" }, { text: "Vai & tay cầm", data: "human" }] },
         { label: "NỀN", items: [{ text: "Tiệc đèn (Bokeh)", data: "bokeh", on: true }, { text: "Sự kiện sáng", data: "day" }, { text: "Nền tối", data: "dark" }] }]);
     var stage = $("#hs-stage", el), world = $("#hs-world", el), groups = el.querySelectorAll(".vgroup");
@@ -418,16 +627,20 @@
         h += '<svg class="hs-human" style="left:' + px(cx - 23) + ";top:" + px(Hh - 62) + ";width:" + px(46) + ";height:" + px(62) + '" viewBox="0 0 460 620" fill="currentColor"><ellipse cx="230" cy="118" rx="80" ry="108"/><rect x="190" y="200" width="80" height="150"/><path d="M0 620C0 450 50 365 170 335L290 335C410 365 460 450 460 620Z"/></svg>';
       }
       var t = TH * ppc;
-      h += '<div id="hs-tag" style="left:' + px(x0) + ";top:" + px(ht) + ";width:" + px(Wc) + ";height:" + px(Hc) + ';transform-style:preserve-3d;transform-origin:50% 100%">' +
-        '<img class="hs-layer hs-shadow" src="' + esc(p.image) + '" alt="" style="transform:translateZ(' + (-t - 14) + 'px) translate(' + px(1.2) + "," + px(1.6) + ')">' +
-        '<div class="hs-handle" style="left:' + px(Wc / 2 - 0.9) + ";top:" + px(Hc - 1) + ";width:" + px(1.8) + ";height:" + px(L + 1) + ";transform:translateZ(" + (-t * 0.5) + 'px)"></div>';
+      h += '<div id="hs-tag" style="left:' + px(x0) + ";top:" + px(ht) + ";width:" + px(Wc) + ";height:" + px(Hc) + ';transform-style:preserve-3d;transform-origin:50% 100% ' + (-t / 2).toFixed(2) + 'px">' +
+        '<img class="hs-layer hs-shadow" src="' + esc(p.image) + '" alt="" style="transform:translateZ(' + (-t - 14) + 'px) translate(' + px(1.2) + "," + px(1.6) + ')">';
       var n = 8;
+      // Mặt sau: có imageBack thì in ảnh đó, không thì để trắng màu Formex
+      if (p.imageBack) h += '<img class="hs-layer hs-backface" src="' + esc(p.imageBack) + '" alt="" style="transform:translateZ(' + (-t - 0.4).toFixed(2) + 'px) rotateY(180deg)">';
       for (var i = n - 1; i >= 1; i--) h += '<img class="hs-layer hs-edge" src="' + esc(p.image) + '" alt="" style="transform:translateZ(' + (-t * i / (n - 1)).toFixed(2) + 'px)">';
       h += '<img class="hs-layer" src="' + esc(p.image) + '" alt="' + esc(p.title) + '">';
-      // Bàn tay nằm trong #hs-tag để luôn nghiêng cùng cán và ôm đúng tâm cán
-      if (human) h += '<svg class="hs-hand" style="left:' + px(Wc / 2 - 4) + ";top:" + px(Hc + L * 0.55 - 4.5) + ";width:" + px(8) + ";height:" + px(9) + ";transform:translateZ(" + (t * 0.5 + 1) + 'px)" viewBox="0 0 80 90" fill="currentColor" stroke="rgba(163,200,130,.4)" stroke-width="1.5">' +
-        '<rect x="10" y="4" width="60" height="22" rx="11"/><rect x="7" y="24" width="66" height="22" rx="11"/><rect x="8" y="44" width="64" height="22" rx="11"/><rect x="13" y="64" width="54" height="21" rx="10.5"/></svg>';
       h += "</div>";
+      // Cán tròn nhìn góc nào cũng như nhau nên đứng yên giữa tâm xoay; cạnh dày Formex hiện khi nhìn ngang
+      h += '<div class="hs-handle" style="left:' + px(x0 + Wc / 2 - 0.9) + ";top:" + px(hb - 1) + ";width:" + px(1.8) + ";height:" + px(L + 1) + '"></div>' +
+        '<div class="hs-side" style="left:' + px(x0 + Wc / 2 - TH / 2) + ";top:" + px(ht + Hc * 0.08) + ";width:" + px(TH) + ";height:" + px(Hc * 0.84) + '"></div>';
+      // Bàn tay ôm đúng tâm cán và luôn hướng về người xem
+      if (human) h += '<svg class="hs-hand" style="left:' + px(x0 + Wc / 2 - 4) + ";top:" + px(hb + L * 0.55 - 4.5) + ";width:" + px(8) + ";height:" + px(9) + '" viewBox="0 0 80 90" fill="currentColor" stroke="rgba(163,200,130,.4)" stroke-width="1.5">' +
+        '<rect x="10" y="4" width="60" height="22" rx="11"/><rect x="7" y="24" width="66" height="22" rx="11"/><rect x="8" y="44" width="64" height="22" rx="11"/><rect x="13" y="64" width="54" height="21" rx="10.5"/></svg>';
       if (a4) h += '<div class="hs-a4" style="left:' + px(6) + ";top:" + px(Hh - 21 - 2) + ";width:" + px(29.7) + ";height:" + px(21) + '">A4 · 29.7 × 21 cm</div>';
       h += '<div class="hs-ruler">' +
         '<div class="hs-line" style="left:' + px(x0) + ";top:" + px(ht - 3) + ";width:" + px(Wc) + ';height:1px"></div>' +
@@ -437,26 +650,48 @@
         '<div class="hs-line" style="left:' + px(x0 + Wc + 2) + ";top:" + px(ht) + ";width:1px;height:" + px(Hc) + '"></div>' +
         '<div class="hs-line" style="left:' + px(x0 + Wc + 1.4) + ";top:" + px(ht) + ';width:' + px(1.2) + ';height:1px"></div><div class="hs-line" style="left:' + px(x0 + Wc + 1.4) + ";top:" + px(hb) + ';width:' + px(1.2) + ';height:1px"></div>' +
         '<span class="hs-lbl" style="left:' + px(x0 + Wc + 2) + ";top:" + px(ht + Hc / 2) + '">' + Hc + " cm</span></div>";
-      world.innerHTML = h; tag = $("#hs-tag", world); applyTilt();
+      world.innerHTML = h; tag = $("#hs-tag", world); side = $(".hs-side", world); pose();
     }
-    function applyTilt() { if (tag) tag.style.transform = "rotateY(" + (tx * 22).toFixed(2) + "deg) rotateX(" + (-ty * 12).toFixed(2) + "deg)"; }
-    function loop() {
-      tx += (nx - tx) * 0.12; ty += (ny - ty) * 0.12; applyTilt();
-      if (Math.abs(nx - tx) + Math.abs(ny - ty) > 0.002 && !dead) raf = requestAnimationFrame(loop); else raf = 0;
+    function pose() {
+      if (!tag) return;
+      tag.style.transform = "rotateX(" + tilt.toFixed(2) + "deg) rotateY(" + ang.toFixed(2) + "deg)";
+      side.style.opacity = Math.abs(Math.cos(ang * Math.PI / 180)) < 0.05 ? 1 : 0;
     }
+    function loop(now) {
+      if (dead) return; raf = requestAnimationFrame(loop);
+      var dt = Math.min(50, now - (prev || now)) / 16.7; prev = now;
+      if (!drag) {
+        if (goal != null) { ang += (goal - ang) * Math.min(1, 0.12 * dt); if (Math.abs(goal - ang) < 0.05) { ang = goal; goal = null; } }
+        else { ang += (vel + (spin ? 0.55 : 0)) * dt; vel *= Math.pow(0.95, dt); }
+        tilt += (0 - tilt) * 0.06 * dt;
+      }
+      pose();
+    }
+    raf = requestAnimationFrame(loop);
+    var sb = $("#hs-spin", el);
+    function setSpin(on) { spin = on; sb.textContent = on ? "⏸ Dừng xoay" : "▶ Tự xoay"; sb.classList.toggle("is-on", on); if (on) { goal = null; if (state.rulers) rb.onclick(); } }
+    function face(deg) { setSpin(false); vel = 0; goal = deg + 360 * Math.round((ang - deg) / 360); }
+    sb.onclick = function () { setSpin(!spin); };
+    $("#hs-front", el).onclick = function () { face(0); }; $("#hs-back", el).onclick = function () { face(180); };
+    stage.addEventListener("pointerdown", function (e) { if (e.button) return; drag = { x: e.clientX, y: e.clientY }; vel = 0; goal = null; if (spin) setSpin(false); if (stage.setPointerCapture) stage.setPointerCapture(e.pointerId); });
     stage.addEventListener("pointermove", function (e) {
-      var r = stage.getBoundingClientRect(); nx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1); ny = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1); if (!raf) raf = requestAnimationFrame(loop);
+      if (!drag) return; var dx = e.clientX - drag.x;
+      ang += dx * 0.6; vel = 0.5 * vel + 0.5 * dx * 0.6; tilt = clamp(tilt - (e.clientY - drag.y) * 0.25, -25, 25); drag.x = e.clientX; drag.y = e.clientY; drag.t = e.timeStamp;
     });
-    stage.addEventListener("pointerleave", function () { nx = 0.35; ny = -0.1; if (!raf) raf = requestAnimationFrame(loop); });
+    function drop(e) { if (drag && e.timeStamp - (drag.t || 0) > 80) vel = 0; drag = null; }
+    stage.addEventListener("pointerup", drop); stage.addEventListener("pointercancel", drop);
     var rb = $("#hs-ruler", el);
-    rb.onclick = function () { state.rulers = !state.rulers; stage.classList.toggle("rulers-on", state.rulers); rb.classList.toggle("is-on", state.rulers); };
-    groups[1].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); state.ref = b.dataset.v; build(); });
-    groups[2].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); stage.dataset.scene = b.dataset.v; });
+    rb.onclick = function () { state.rulers = !state.rulers; stage.classList.toggle("rulers-on", state.rulers); rb.classList.toggle("is-on", state.rulers); if (state.rulers) face(0); }; // đo thì quay về mặt trước
+    groups[2].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); state.ref = b.dataset.v; build(); });
+    groups[3].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); stage.dataset.scene = b.dataset.v; });
     var ro = new ResizeObserver(function () { if (!dead && stage.clientWidth) build(); }); ro.observe(stage);
-    return { destroy: function () { dead = true; cancelAnimationFrame(raf); ro.disconnect(); } };
+    return {
+      onKey: function (e) { var d = e.key === "ArrowLeft" ? -15 : e.key === "ArrowRight" ? 15 : 0; if (d) { setSpin(false); goal = (goal == null ? ang : goal) + d; e.preventDefault(); } },
+      destroy: function () { dead = true; cancelAnimationFrame(raf); ro.disconnect(); }
+    };
   }
 
   var VIEWERS = { "flipbook": flipbookViewer, "3d-packaging": packaging3DViewer, "flat-interactive": flatViewer, "hashtag-scale": hashtagViewer };
 
-  renderTabs(); renderGrid(); initProfile(); initSpot();
+  renderTabs(); renderGrid(); initProfile();
 })();

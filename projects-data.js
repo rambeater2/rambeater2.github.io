@@ -12,8 +12,10 @@
  * ┌─ viewerType: "flipbook"  → MENU & CATALOGUE NHIỀU TRANG (category: "menu")
  * │    pages: [ "./images/trang-1.jpg", "./images/trang-2.jpg", ... ]
  * │      - Thứ tự: trang 1 = bìa trước, trang cuối = bìa sau.
- * │      - Nên dùng số trang CHẴN (6, 8, 10...). Tỉ lệ trang khuyên dùng 5:7.
- * │    pageRatio: 5/7  (rộng/cao của 1 trang — đổi nếu ảnh của bạn khác tỉ lệ)
+ * │      - MỌI KÍCH THƯỚC đều được: đứng, ngang, vuông. Tỉ lệ sách tự lấy theo ảnh bìa.
+ * │      - Trang khác tỉ lệ bìa vẫn hiện trọn, phần dư là nền giấy (không méo, không cắt).
+ * │      - Ảnh trang đôi (rộng gấp đôi bìa) tự tách thành 2 trang trái, phải.
+ * │      - Nên để cạnh dài 1600–2500 px, hệ màu RGB.
  * │
  * ├─ viewerType: "3d-packaging" → TÚI GIẤY & HỘP 3D (category: "3d")
  * │    model: {
@@ -25,24 +27,28 @@
  * │        back:  "./images/..",     // mặt sau
  * │        side:  "./images/..",     // mặt hông (dùng cho cả 2 hông; tỉ lệ sâu : cao)
  * │        top:   "./images/..",     // nắp trên (chỉ dùng với "box"; tỉ lệ rộng : sâu)
+ * │        bottom: "./images/..",   // (tùy chọn) mặt đáy (tỉ lệ rộng : sâu)
  * │      },
  * │      handleColor: "#2E4A27"      // (tùy chọn) màu quai dây của túi
  * │    }
  * │    Ảnh nên cùng tỉ lệ với kích thước thật để không bị méo.
  * │
  * ├─ viewerType: "flat-interactive" → BANNER, POSTER, THIẾT KẾ PHẲNG (category: "banner")
- * │    image: "./images/banner.jpg"
+ * │    image: "./images/banner.jpg"  // mọi kích thước, tỉ lệ; nên RGB, cạnh dài 2000–4000 px
  * │    (tùy chọn) sizeLabel: "120 x 60 cm"
  * │
  * └─ viewerType: "hashtag-scale" → HASHTAG CẦM TAY (category: "hashtag")
  *      image: "./images/hashtag.png"  // PNG TÁCH NỀN (nền trong suốt)
+ *      imageBack: "./images/sau.png"  // (tùy chọn) ảnh mặt sau; bỏ trống = mặt sau trắng
  *      widthCm: 40, heightCm: 20      // kích thước THẬT của tấm hashtag (cm)
  *      handleCm: 18                   // chiều dài cán cầm bên dưới (cm)
  *      thicknessMm: 5                 // độ dày Formex (mm)
  *
  * CÁC TRƯỜNG CHUNG: id (duy nhất), code (mã hiển thị), category, title, summary
  * (mô tả ngắn trên thẻ), description (mô tả trong cửa sổ chi tiết), tags,
- * badge (nhãn nhỏ trên thẻ: "3D 360°", "FLIPBOOK"...), cover (ảnh đại diện).
+ * badge (nhãn trong cửa sổ chi tiết), cover (ảnh trên trang chủ,
+ * giữ nguyên tỉ lệ thật của ảnh). Tùy chọn cho ảnh thiết kế phẳng: coverBg (màu nền bao quanh)
+ * và coverRatio (rộng/cao của ô). Ảnh mockup hoàn chỉnh thì bỏ 2 dòng này để ảnh phủ kín ô.
  * ============================================================================
  */
 
@@ -76,7 +82,8 @@ const PROJECTS_DATA = [
       "Thực đơn 8 trang in offset trên giấy mỹ thuật. Bố cục thoáng, tông kem & rêu, minh họa lá vẽ vector. Lật trang, phóng to để đọc chi tiết từng món.",
     tags: ["Menu", "In offset", "Giấy mỹ thuật"],
     cover: "./images/menu-01.svg",
-    pageRatio: 600 / 840,
+    coverBg: "#8FB56D",
+    coverRatio: 4 / 5,
     pages: [
       "./images/menu-01.svg", "./images/menu-02.svg", "./images/menu-03.svg", "./images/menu-04.svg",
       "./images/menu-05.svg", "./images/menu-06.svg", "./images/menu-07.svg", "./images/menu-08.svg",
@@ -94,6 +101,8 @@ const PROJECTS_DATA = [
       "Túi giấy 24 × 32 × 10 cm, giấy mỹ thuật cán mờ, quai dây cotton. Kéo để xoay, đổi ánh sáng để xem khối và nếp gấp hông túi.",
     tags: ["Túi giấy", "Cán mờ", "24×32×10 cm"],
     cover: "./images/bag-front.svg",
+    coverBg: "#B4472F",
+    coverRatio: 3 / 4,
     model: {
       shape: "bag",
       size: [24, 32, 10],
@@ -114,6 +123,8 @@ const PROJECTS_DATA = [
       "Hộp serum cao cấp, nền đen ánh rêu, ép kim xanh rêu sáng. Xoay 360° kiểm tra mặt trước, mặt sau (thành phần), hông và nắp.",
     tags: ["Hộp giấy", "Ép kim", "16×22×8 cm"],
     cover: "./images/box-front.svg",
+    coverBg: "#D8CDB4",
+    coverRatio: 4 / 5,
     model: {
       shape: "box",
       size: [16, 22, 8],
@@ -148,6 +159,8 @@ const PROJECTS_DATA = [
       "Poster A1 (59.4 × 84.1 cm) in couche cán màng. Xem phẳng, trong hộp đèn hoặc treo khung tường có bóng đổ.",
     tags: ["Poster", "A1", "Couche"],
     cover: "./images/poster-01.svg",
+    coverBg: "#E0A04A",
+    coverRatio: 3 / 4,
     image: "./images/poster-01.svg",
     sizeLabel: "A1 · 59.4 × 84.1 cm",
   },
@@ -163,7 +176,10 @@ const PROJECTS_DATA = [
       "Hashtag cầm tay cắt CNC trên tấm Formex dày 5 mm, in UV trực tiếp. Bật thước đo, đặt cạnh khổ A4 hoặc bóng người cầm để hình dung độ to nhỏ.",
     tags: ["Formex 5mm", "In UV", "40×20 cm"],
     cover: "./images/hashtag-01.svg",
+    coverBg: "#E9E3D3",
+    coverRatio: 5 / 4,
     image: "./images/hashtag-01.svg",
+    imageBack: "./images/hashtag-01.svg",
     widthCm: 40,
     heightCm: 20,
     handleCm: 18,
