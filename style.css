@@ -21,7 +21,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 80px; }
 body {
   margin: 0; position: relative; background: var(--bg); color: var(--text);
   font-family: var(--font); line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px); background-size: 26px 26px;
 }
 body.modal-open { overflow: hidden; }
 img { max-width: 100%; display: block; }
