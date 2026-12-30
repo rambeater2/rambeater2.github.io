@@ -94,10 +94,11 @@
     if (!editing) { if (b) b.remove(); return; }
     if (b) return;
     b = document.createElement("div"); b.id = "edit-bar"; b.className = "edit-bar";
-    b.innerHTML = '<span>✎ Chế độ chỉnh sửa: mở dự án để sửa nhãn, tiêu đề, mô tả</span><button type="button" data-a="copy">Sao chép mã</button><button type="button" data-a="reset">Xóa chỉnh sửa</button><button type="button" data-a="off">Thoát</button>';
+    b.innerHTML = '<span>✎ Chế độ chỉnh sửa: mở dự án để sửa nhãn, tiêu đề, mô tả</span><button type="button" data-a="copy">Sao chép mã</button><button type="button" data-a="reset">Xóa chỉnh sửa</button><button type="button" data-a="code">Đổi mã</button><button type="button" data-a="off">Thoát</button>';
     b.addEventListener("click", function (e) {
       var a = e.target.dataset.a; if (!a) return;
       if (a === "off") { toggleEdit(false); return; }
+      if (a === "code") { try { localStorage.removeItem("portfolio-edit-hash"); sessionStorage.removeItem("portfolio-unlocked"); } catch (x) {} toggleEdit(false); if (P.editHash) toast("Mã đang ghim trong projects-data.js, hãy sửa ở đó"); else requestEdit(); return; }
       if (a === "reset") { try { localStorage.removeItem(EKEY); } catch (x) {} location.hash = ""; location.reload(); return; }
       var txt = Object.keys(edits).map(function (id) {
         var o = edits[id], out = "// " + id + "\n";
@@ -111,8 +112,45 @@
     });
     document.body.appendChild(b);
   }
+  /* Khóa bằng mã: lần đầu tự đặt mã (lưu dạng băm SHA-256 trong trình duyệt); có thể ghim cố định bằng editHash trong projects-data.js */
+  function sha(t) {
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error("no-crypto"));
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode("portfolio:" + t)).then(function (b) { return [].map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); });
+  }
+  function codeDialog(first) {
+    return new Promise(function (res) {
+      var d = document.createElement("div"); d.className = "code-dlg";
+      d.innerHTML = '<form class="code-box" autocomplete="off"><strong>' + (first ? "Đặt mã chỉnh sửa (lần đầu)" : "Nhập mã chỉnh sửa") + '</strong>' +
+        (first ? "<p>Mã này chỉ lưu dạng mã hóa trong trình duyệt của bạn. Nhớ kỹ mã vì không có cách lấy lại.</p>" : "") +
+        '<input type="password" name="c" aria-label="Mã chỉnh sửa" autocomplete="new-password" minlength="4" required><p class="code-err" hidden></p>' +
+        '<div><button type="submit">' + (first ? "Lưu mã" : "Mở khóa") + '</button><button type="button" data-x>Hủy</button></div></form>';
+      var f = d.firstChild, inp = f.c, err = d.querySelector(".code-err");
+      function done(v) { d.remove(); res(v); }
+      f.onsubmit = function (e) { e.preventDefault(); if (inp.value.length < 4) { err.textContent = "Mã cần ít nhất 4 ký tự."; err.hidden = false; return; } done(inp.value); };
+      d.querySelector("[data-x]").onclick = function () { done(null); };
+      d.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Escape") done(null); });
+      document.body.appendChild(d); inp.focus();
+    });
+  }
+  function unlock() {
+    try { if (sessionStorage.getItem("portfolio-unlocked") === "1") return Promise.resolve(true); } catch (e) {}
+    var saved = P.editHash || (function () { try { return localStorage.getItem("portfolio-edit-hash"); } catch (e) { return null; } })();
+    function ok() { try { sessionStorage.setItem("portfolio-unlocked", "1"); } catch (e) {} return true; }
+    function ask(tries) {
+      return codeDialog(!saved).then(function (v) {
+        if (v == null) return false;
+        return sha(v).then(function (h) {
+          if (!saved) { try { localStorage.setItem("portfolio-edit-hash", h); } catch (e) {} saved = h; toast("Đã đặt mã chỉnh sửa"); return ok(); }
+          if (h === saved) return ok();
+          toast(tries > 1 ? "Sai mã, thử lại" : "Sai mã"); return tries > 1 ? ask(tries - 1) : false;
+        });
+      });
+    }
+    return ask(3).catch(function () { toast("Trình duyệt này không hỗ trợ khóa mã (cần https)"); return false; });
+  }
+  function requestEdit() { if (editing) return toggleEdit(false); unlock().then(function (y) { if (y) toggleEdit(true); }); }
   function toggleEdit(on) { editing = on; document.body.classList.toggle("editing", on); editBar(); if (!on) { closeModal(); renderGrid(); } }
-  document.addEventListener("keydown", function (e) { if (e.ctrlKey && e.shiftKey && (e.key === "E" || e.key === "e")) { e.preventDefault(); toggleEdit(!editing); } });
+  document.addEventListener("keydown", function (e) { if (e.ctrlKey && e.shiftKey && (e.key === "E" || e.key === "e")) { e.preventDefault(); requestEdit(); } });
   function editFields(p) {
     var t = $("#modal-title"), d = $("#modal-desc"), g = $("#modal-tags");
     [t, d].forEach(function (n) { n.contentEditable = editing ? "plaintext-only" : "false"; n.classList.toggle("editable", editing); });
@@ -930,5 +968,5 @@
 
   var VIEWERS = { "flipbook": flipbookViewer, "3d-packaging": packaging3DViewer, "flat-interactive": flatViewer, "hashtag-scale": hashtagViewer };
 
-  renderTabs(); renderGrid(); initProfile(); if (location.hash === "#edit") toggleEdit(true);
+  renderTabs(); renderGrid(); initProfile(); if (location.hash === "#edit") requestEdit();
 })();

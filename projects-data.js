@@ -60,6 +60,7 @@ const PROFILE_DATA = {
   location: "TP.HCM",
   email: "qktrung095@gmail.com",
   zaloUrl: "https://zalo.me/0973691686",
+  // editHash: "",  // (tùy chọn) ghim mã chỉnh sửa cho mọi trình duyệt: dán mã băm SHA-256 của "portfolio:" + mã của bạn
   facebookUrl: "https://www.facebook.com/rambeater/",
 };
 
