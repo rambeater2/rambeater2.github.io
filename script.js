@@ -524,6 +524,22 @@
     num.className = "fb-pageno"; num.disabled = true;
     if (!document.fullscreenEnabled) $("#fb-full", el).hidden = true;
 
+    // Lấy màu mép bìa (8 dải dọc) để gáy bìa bồi nối liền với thiết kế
+    var edgeCols = {};
+    [0, N - 1].forEach(function (pi) {
+      var g = pages[pi]; if (!g || g.missing || g.half != null) return;
+      var im = new Image(); im.onload = function () {
+        if (dead) return;
+        try {
+          var cv = document.createElement("canvas"), W0 = 48, H0 = 64; cv.width = W0; cv.height = H0; var cx = cv.getContext("2d"); cx.drawImage(im, 0, 0, W0, H0);
+          var out = {}; [["l", 0], ["r", W0 - 2]].forEach(function (e) {
+            var st = []; for (var b = 0; b < 8; b++) { var d = cx.getImageData(e[1], b * 8, 2, 8).data, r = 0, gg = 0, bl = 0, n = d.length / 4; for (var k = 0; k < d.length; k += 4) { r += d[k]; gg += d[k + 1]; bl += d[k + 2]; } st.push("rgb(" + Math.round(r / n) + "," + Math.round(gg / n) + "," + Math.round(bl / n) + ")"); }
+            out[e[0]] = "linear-gradient(180deg," + st.join(",") + ")";
+          });
+          edgeCols[pi] = out; if (bind === "screw" && sStyle === "board" && pf) build();
+        } catch (er) {}
+      }; im.src = g.src;
+    });
     function applyRatio() { ratio = dRatio * (1 + MARGIN[bind] / WCM); var bi = $("#fb-binfo", el); $("#fb-s-leather", el).parentNode.hidden = bind !== "screw"; bi.disabled = true; bi.textContent = MARGIN[bind] ? "Chừa gáy " + MARGIN[bind] + " cm · khổ trang " + (WCM + MARGIN[bind]) + " cm" : "Không chừa thêm gáy"; }
     applyRatio();
     function idx() { return pf ? pf.getCurrentPageIndex() : 0; }
@@ -577,7 +593,10 @@
         var side = m ? ";width:" + (fr * 100).toFixed(3) + "%" + (leftPage ? "" : ";margin-left:auto") : "", gut = "";
         if (m) {
           var cm1 = pw / (WCM + m), hinge = bind === "screw" && isCov, ys = bind === "ring" ? [0.14, 0.38, 0.62, 0.86] : bind === "screw" ? [0.14, 0.5, 0.86] : [], dd = Math.max(8, Math.min(20, (hinge ? 0.95 : 0.7) * cm1)).toFixed(1);
-          gut = '<i class="pf-gut ' + (leftPage ? "r" : "l") + (hinge ? " hinge " + sStyle : "") + '" style="width:' + ((1 - fr) * 100).toFixed(3) + '%">' + ys.map(function (y) { return '<u class="' + (hinge ? "pf-sc" : "pf-hole") + '" style="top:' + (y * 100) + "%;width:" + dd + "px;height:" + dd + 'px"></u>'; }).join("") + "<b>" + m + " cm</b></i>";
+          var sd = leftPage ? "r" : "l", scr = ys.map(function (y) { return '<u class="' + (hinge ? "pf-sc" : "pf-hole") + '" style="top:' + (y * 100) + "%;width:" + dd + "px;height:" + dd + 'px"></u>'; }).join(""), wd = ((1 - fr) * 100).toFixed(3);
+          if (hinge && sStyle === "leather") gut = '<i class="pf-gut ' + sd + '" style="width:' + wd + '%"><s class="pf-lth ' + sd + '">' + scr + "</s></i>"; // dải da là mảnh rời nằm đè lên tờ giấy, vẫn còn lề giấy bên cạnh
+          else if (hinge) { var ec = edgeCols[pi] && edgeCols[pi][leftPage ? "r" : "l"]; gut = '<i class="pf-gut ' + sd + ' hinge board" style="width:' + wd + "%" + (ec ? ";background:" + ec : "") + '">' + scr + "</i>"; } // bìa bồi: gáy cùng tờ thiết kế, nối tiếp màu và hình ở mép bìa
+          else gut = '<i class="pf-gut ' + sd + '" style="width:' + wd + '%">' + scr + "<b>" + m + " cm</b></i>";
         }
         if (g.missing) { d.classList.add("missing"); d.textContent = "Không tải được ảnh trang " + g.file; } else d.innerHTML = '<div class="pf-img" style="' + pageStyle(g) + side + '"></div>' + gut; // lib ghi đè style của trang nên ảnh nằm ở lớp con
         return d;
