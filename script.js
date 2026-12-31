@@ -510,11 +510,13 @@
 
   function pfViewer(el, p, data) {
     var pages = data.pages, ratio = data.ratio, N = pages.length, mq = window.matchMedia("(max-width: 720px)");
+    var BINDS = [["glue", "Gáy keo"], ["screw", "Gáy ốc"], ["ring", "Gáy còng"], ["coil", "Gáy lò xo"]], bind = BINDS.some(function (b) { return b[0] === p.binding; }) ? p.binding : "glue";
     var single = mq.matches, zoom = 1, pf = null, host = null, fx = null, dead = false, soundOn = true, auto = 0, ac = null, thumbsOn = false, startAt = 0, pw = 0;
     el.innerHTML = '<div class="vstage fb-stage" id="fb-stage"><div class="fb-frame" id="fb-frame"><div class="fb-shift" id="fb-shift"></div></div></div><div class="fb-thumbs" id="fb-thumbs" hidden></div>' +
       '<div class="vhint">KÉO GÓC TRANG ĐỂ LẬT</div>' +
       bar([{ items: [{ id: "fb-prev", text: "← Trước" }, { id: "fb-num", text: "" }, { id: "fb-next", text: "Sau →" }] },
-        { items: [{ id: "fb-thumb", text: "▦ Trang" }, { id: "fb-snd", text: "🔊 Âm thanh", on: true }, { id: "fb-auto", text: "▶ Tự lật" }, { id: "fb-zoom", text: "🔍 Phóng to" }, { id: "fb-full", text: "⛶ Toàn màn hình" }] }]);
+        { items: [{ id: "fb-thumb", text: "▦ Trang" }, { id: "fb-snd", text: "🔊 Âm thanh", on: true }, { id: "fb-auto", text: "▶ Tự lật" }, { id: "fb-zoom", text: "🔍 Phóng to" }, { id: "fb-full", text: "⛶ Toàn màn hình" }] },
+        { label: "GÁY SÁCH", items: BINDS.map(function (b) { return { id: "fb-b-" + b[0], text: b[1], data: b[0], on: b[0] === bind }; }) }]);
     var stage = $("#fb-stage", el), frame = $("#fb-frame", el), shiftEl = $("#fb-shift", el), thumbs = $("#fb-thumbs", el), num = $("#fb-num", el);
     num.className = "fb-pageno"; num.disabled = true;
     if (!document.fullscreenEnabled) $("#fb-full", el).hidden = true;
@@ -562,8 +564,8 @@
     function build() {
       if (pf) { startAt = idx(); try { pf.destroy(); } catch (e) {} pf = null; }
       shiftEl.innerHTML = ""; host = document.createElement("div"); host.className = "fb-host"; shiftEl.appendChild(host);
-      fx = document.createElement("div"); fx.className = "fb-fx"; fx.innerHTML = '<i class="fb-floor"></i><i class="fb-stack l"></i><i class="fb-stack r"></i><i class="fb-curve l"></i><i class="fb-curve r"></i><i class="fb-crease"></i>'; shiftEl.appendChild(fx);
-      size();
+      fx = document.createElement("div"); fx.className = "fb-fx"; fx.innerHTML = '<i class="fb-floor"></i><i class="fb-stack l"></i><i class="fb-stack r"></i><i class="fb-curve l"></i><i class="fb-curve r"></i><i class="fb-crease"></i><div class="fb-bind"></div>'; shiftEl.appendChild(fx);
+      size(); bindUI();
       var els = pages.map(function (g) {
         var d = document.createElement("div"); d.className = "pf-page";
         if (g.missing) { d.classList.add("missing"); d.textContent = "Không tải được ảnh trang " + g.file; } else d.innerHTML = '<div class="pf-img" style="' + pageStyle(g) + '"></div>'; // lib ghi đè style của trang nên ảnh nằm ở lớp con
@@ -584,7 +586,17 @@
       });
       shiftEl.style.transition = "none"; shift(); label(); void shiftEl.offsetWidth; shiftEl.style.transition = "";
     }
-    function relayout() { size(); if (pf) { pf.update(); shift(); } }
+    // Kiểu gáy sách: keo (gáy phẳng, cong về gáy), ốc (Chicago screw), còng (khoen còng), lò xo (xoắn nhỏ) — vẽ dọc đường gáy giữa sách
+    function bindUI() {
+      if (!fx) return; fx.dataset.bind = bind;
+      var ph = Math.round(pw / ratio), h = "", k, n, c = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+      if (bind === "coil") { var pitch = c(pw * 0.026, 7, 14), w = c(pw * 0.06, 14, 30); n = Math.max(12, Math.floor(ph / pitch)); for (k = 0; k < n; k++) h += '<i class="fb-coil" style="top:' + ((k + 0.5) * ph / n).toFixed(1) + "px;width:" + w.toFixed(1) + 'px"></i>'; }
+      else if (bind === "ring") { var rw = c(pw * 0.17, 34, 90); h += '<i class="fb-rail" style="top:50%;height:100%"></i>'; [0.14, 0.38, 0.62, 0.86].forEach(function (y) { h += '<i class="fb-ring" style="top:' + (y * ph).toFixed(1) + "px;width:" + rw.toFixed(1) + "px;height:" + (rw * 0.78).toFixed(1) + 'px"></i>'; }); }
+      else if (bind === "screw") { var d = c(pw * 0.05, 14, 26); [0.12, 0.5, 0.88].forEach(function (y) { h += '<i class="fb-screw" style="top:' + (y * ph).toFixed(1) + "px;width:" + d.toFixed(1) + "px;height:" + d.toFixed(1) + 'px"></i>'; }); }
+      fx.querySelector(".fb-bind").innerHTML = h;
+    }
+    $("#fb-b-glue", el).parentNode.addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); bind = b.dataset.v; bindUI(); });
+    function relayout() { size(); bindUI(); if (pf) { pf.update(); shift(); } }
     function stopAuto() { clearInterval(auto); auto = 0; var b = $("#fb-auto", el); b.textContent = "▶ Tự lật"; b.classList.remove("is-on"); }
     function go(d) { if (!pf) return; if (d > 0) pf.flipNext(); else pf.flipPrev(); }
     $("#fb-prev", el).onclick = function () { go(-1); }; $("#fb-next", el).onclick = function () { go(1); };

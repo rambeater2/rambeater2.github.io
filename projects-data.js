@@ -12,6 +12,7 @@
  * ┌─ viewerType: "flipbook"  → MENU & CATALOGUE NHIỀU TRANG (category: "menu")
  * │    pages: [ "./images/trang-1.jpg", "./images/trang-2.jpg", ... ]
  * │      - Thứ tự: trang 1 = bìa trước, trang cuối = bìa sau.
+ * │    binding: "glue" | "screw" | "ring" | "coil"   // (tùy chọn) kiểu gáy mặc định: gáy keo, gáy ốc, gáy còng, gáy lò xo (nhỏ); người xem đổi được ngay trong khung xem
  * │    HOẶC dùng 1 file PDF thay cho `pages` (web tự tách từng trang, cần có mạng):
  * │      pdf: "./images/menu.pdf"   (chỉ dùng khi mở qua https hoặc http, không dùng khi mở file trực tiếp)
  * │      - MỌI KÍCH THƯỚC đều được: đứng, ngang, vuông. Tỉ lệ sách tự lấy theo ảnh bìa.
@@ -93,6 +94,7 @@ const PROJECTS_DATA = [
     description:
       "Thực đơn 8 trang in offset trên giấy mỹ thuật. Bố cục thoáng, tông kem & rêu, minh họa lá vẽ vector. Lật trang, phóng to để đọc chi tiết từng món.",
     tags: ["Menu", "In offset", "Giấy mỹ thuật"],
+    binding: "glue",
     cover: "./images/menu-01.svg",
     coverBg: "#8FB56D",
     coverRatio: 4 / 5,
