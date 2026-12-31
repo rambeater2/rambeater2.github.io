@@ -327,6 +327,12 @@ a { color: inherit; text-decoration: none; }
 .fb-rail { width: 8px; background: linear-gradient(90deg, #6d6d6d, #e4e4e4 45%, #7a7a7a); box-shadow: 1px 0 3px rgba(0,0,0,.4); }
 .fb-ring { border: 3px solid; border-color: #ececec #8a8a8a #5d5d5d #b5b5b5; border-radius: 50%; box-shadow: 1px 2px 3px rgba(0,0,0,.45); }
 .fb-screw { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #bcbcbc 45%, #6a6a6a 100%); box-shadow: 0 0 0 3px rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.5); }
-.fb-screw::after { content: ""; position: absolute; left: 15%; right: 15%; top: calc(50% - 1px); height: 2px; background: rgba(0,0,0,.55); transform: rotate(35deg); }
 .fb-fx:not([data-bind="glue"]) .fb-crease { display: none; }
 .fb-fx:not([data-bind="glue"]).spread:not(.flipping) .fb-curve { opacity: .45; }
+
+/* Phần gáy chừa thêm trên mỗi trang */
+.pf-page { position: relative; }
+.pf-gut { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; pointer-events: none; background: repeating-linear-gradient(135deg, rgba(0,0,0,.035) 0 6px, transparent 6px 12px); }
+.pf-gut.l { left: 0; border-right: 1px dashed rgba(0,0,0,.28); }
+.pf-gut.r { right: 0; border-left: 1px dashed rgba(0,0,0,.28); }
+.pf-gut b { font: 600 10px/1 var(--mono); color: rgba(0,0,0,.4); writing-mode: vertical-rl; letter-spacing: .08em; white-space: nowrap; }

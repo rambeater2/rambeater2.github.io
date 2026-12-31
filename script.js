@@ -509,18 +509,22 @@
   }
 
   function pfViewer(el, p, data) {
-    var pages = data.pages, ratio = data.ratio, N = pages.length, mq = window.matchMedia("(max-width: 720px)");
+    var pages = data.pages, dRatio = data.ratio, ratio = data.ratio, N = pages.length, mq = window.matchMedia("(max-width: 720px)");
+    var MARGIN = { glue: 0, screw: 2.5, ring: 3, coil: 1.5 }, WCM = p.pageWidthCm || 21; // MARGIN: phần gáy phải chừa thêm cạnh khổ thiết kế (cm); WCM: bề rộng khổ thiết kế (cm)
     var BINDS = [["glue", "Gáy keo"], ["screw", "Gáy ốc"], ["ring", "Gáy còng"], ["coil", "Gáy lò xo"]], bind = BINDS.some(function (b) { return b[0] === p.binding; }) ? p.binding : "glue";
     var single = mq.matches, zoom = 1, pf = null, host = null, fx = null, dead = false, soundOn = true, auto = 0, ac = null, thumbsOn = false, startAt = 0, pw = 0;
     el.innerHTML = '<div class="vstage fb-stage" id="fb-stage"><div class="fb-frame" id="fb-frame"><div class="fb-shift" id="fb-shift"></div></div></div><div class="fb-thumbs" id="fb-thumbs" hidden></div>' +
       '<div class="vhint">KÉO GÓC TRANG ĐỂ LẬT</div>' +
       bar([{ items: [{ id: "fb-prev", text: "← Trước" }, { id: "fb-num", text: "" }, { id: "fb-next", text: "Sau →" }] },
         { items: [{ id: "fb-thumb", text: "▦ Trang" }, { id: "fb-snd", text: "🔊 Âm thanh", on: true }, { id: "fb-auto", text: "▶ Tự lật" }, { id: "fb-zoom", text: "🔍 Phóng to" }, { id: "fb-full", text: "⛶ Toàn màn hình" }] },
-        { label: "GÁY SÁCH", items: BINDS.map(function (b) { return { id: "fb-b-" + b[0], text: b[1], data: b[0], on: b[0] === bind }; }) }]);
+        { label: "GÁY SÁCH", items: BINDS.map(function (b) { return { id: "fb-b-" + b[0], text: b[1], data: b[0], on: b[0] === bind }; }) },
+        { items: [{ id: "fb-binfo", text: "" }] }]);
     var stage = $("#fb-stage", el), frame = $("#fb-frame", el), shiftEl = $("#fb-shift", el), thumbs = $("#fb-thumbs", el), num = $("#fb-num", el);
     num.className = "fb-pageno"; num.disabled = true;
     if (!document.fullscreenEnabled) $("#fb-full", el).hidden = true;
 
+    function applyRatio() { ratio = dRatio * (1 + MARGIN[bind] / WCM); var bi = $("#fb-binfo", el); bi.disabled = true; bi.textContent = MARGIN[bind] ? "Chừa gáy " + MARGIN[bind] + " cm · khổ trang " + (WCM + MARGIN[bind]) + " cm" : "Không chừa thêm gáy"; }
+    applyRatio();
     function idx() { return pf ? pf.getCurrentPageIndex() : 0; }
     function label() {
       var i = idx(), t = single || i === 0 || i >= N - 1 ? pad2(i + 1) : pad2(i + 1) + "–" + pad2(i + 2);
@@ -566,9 +570,11 @@
       shiftEl.innerHTML = ""; host = document.createElement("div"); host.className = "fb-host"; shiftEl.appendChild(host);
       fx = document.createElement("div"); fx.className = "fb-fx"; fx.innerHTML = '<i class="fb-floor"></i><i class="fb-stack l"></i><i class="fb-stack r"></i><i class="fb-curve l"></i><i class="fb-curve r"></i><i class="fb-crease"></i><div class="fb-bind"></div>'; shiftEl.appendChild(fx);
       size(); bindUI();
-      var els = pages.map(function (g) {
-        var d = document.createElement("div"); d.className = "pf-page";
-        if (g.missing) { d.classList.add("missing"); d.textContent = "Không tải được ảnh trang " + g.file; } else d.innerHTML = '<div class="pf-img" style="' + pageStyle(g) + '"></div>'; // lib ghi đè style của trang nên ảnh nằm ở lớp con
+      var els_i = 0, els = pages.map(function (g) {
+        var d = document.createElement("div"), m = MARGIN[bind], fr = 1 / (1 + m / WCM), leftPage = !single && els_i % 2 === 1; d.className = "pf-page"; els_i++;
+        // Khổ chừa gáy: ảnh thiết kế giữ nguyên tỉ lệ, phần giấy trắng chừa thêm nằm phía gáy (có đường nét đứt đánh dấu)
+        var side = m ? ";width:" + (fr * 100).toFixed(3) + "%" + (leftPage ? "" : ";margin-left:auto") : "", gut = m ? '<i class="pf-gut ' + (leftPage ? "r" : "l") + '" style="width:' + ((1 - fr) * 100).toFixed(3) + '%"><b>' + m + " cm</b></i>" : "";
+        if (g.missing) { d.classList.add("missing"); d.textContent = "Không tải được ảnh trang " + g.file; } else d.innerHTML = '<div class="pf-img" style="' + pageStyle(g) + side + '"></div>' + gut; // lib ghi đè style của trang nên ảnh nằm ở lớp con
         return d;
       });
       pf = new St.PageFlip(host, { width: 500, height: Math.round(500 / ratio), size: "stretch", minWidth: single ? 100000 : 50, maxWidth: 100000, minHeight: 50, maxHeight: 100000, usePortrait: single,
@@ -590,12 +596,13 @@
     function bindUI() {
       if (!fx) return; fx.dataset.bind = bind;
       var ph = Math.round(pw / ratio), h = "", k, n, c = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-      if (bind === "coil") { var pitch = c(pw * 0.026, 7, 14), w = c(pw * 0.06, 14, 30); n = Math.max(12, Math.floor(ph / pitch)); for (k = 0; k < n; k++) h += '<i class="fb-coil" style="top:' + ((k + 0.5) * ph / n).toFixed(1) + "px;width:" + w.toFixed(1) + 'px"></i>'; }
-      else if (bind === "ring") { var rw = c(pw * 0.17, 34, 90); h += '<i class="fb-rail" style="top:50%;height:100%"></i>'; [0.14, 0.38, 0.62, 0.86].forEach(function (y) { h += '<i class="fb-ring" style="top:' + (y * ph).toFixed(1) + "px;width:" + rw.toFixed(1) + "px;height:" + (rw * 0.78).toFixed(1) + 'px"></i>'; }); }
-      else if (bind === "screw") { var d = c(pw * 0.05, 14, 26); [0.12, 0.5, 0.88].forEach(function (y) { h += '<i class="fb-screw" style="top:' + (y * ph).toFixed(1) + "px;width:" + d.toFixed(1) + "px;height:" + d.toFixed(1) + 'px"></i>'; }); }
+      var u = pw / (WCM + MARGIN[bind]); // px / cm
+      if (bind === "coil") { var pitch = c(pw * 0.026, 7, 14), w = c(2 * 0.7 * u / 0.82, 10, 60); n = Math.max(12, Math.floor(ph / pitch)); for (k = 0; k < n; k++) h += '<i class="fb-coil" style="top:' + ((k + 0.5) * ph / n).toFixed(1) + "px;width:" + w.toFixed(1) + 'px"></i>'; }
+      else if (bind === "ring") { var rw = c(2 * 1.5 * u + 8, 30, 120); h += '<i class="fb-rail" style="top:50%;height:100%"></i>'; [0.14, 0.38, 0.62, 0.86].forEach(function (y) { h += '<i class="fb-ring" style="top:' + (y * ph).toFixed(1) + "px;width:" + rw.toFixed(1) + "px;height:" + (rw * 0.78).toFixed(1) + 'px"></i>'; }); }
+      else if (bind === "screw") { var d = c(1.1 * u, 10, 26); [0.12, 0.5, 0.88].forEach(function (y) { h += '<i class="fb-screw" style="top:' + (y * ph).toFixed(1) + "px;width:" + d.toFixed(1) + "px;height:" + d.toFixed(1) + 'px"></i>'; }); }
       fx.querySelector(".fb-bind").innerHTML = h;
     }
-    $("#fb-b-glue", el).parentNode.addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); bind = b.dataset.v; bindUI(); });
+    $("#fb-b-glue", el).parentNode.addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); bind = b.dataset.v; applyRatio(); build(); });
     function relayout() { size(); bindUI(); if (pf) { pf.update(); shift(); } }
     function stopAuto() { clearInterval(auto); auto = 0; var b = $("#fb-auto", el); b.textContent = "▶ Tự lật"; b.classList.remove("is-on"); }
     function go(d) { if (!pf) return; if (d > 0) pf.flipNext(); else pf.flipPrev(); }
@@ -613,7 +620,7 @@
     $("#fb-thumb", el).onclick = function () {
       thumbsOn = !thumbsOn; thumbs.hidden = !thumbsOn; this.classList.toggle("is-on", thumbsOn);
       if (thumbsOn && !thumbs.children.length) {
-        thumbs.innerHTML = pages.map(function (g, i) { return '<button type="button" class="fb-th' + (g.missing ? " missing" : "") + '" style="aspect-ratio:' + ratio + ";" + pageStyle(g) + '" aria-label="Trang ' + (i + 1) + '"><span>' + (i + 1) + "</span></button>"; }).join("");
+        thumbs.innerHTML = pages.map(function (g, i) { return '<button type="button" class="fb-th' + (g.missing ? " missing" : "") + '" style="aspect-ratio:' + dRatio + ";" + pageStyle(g) + '" aria-label="Trang ' + (i + 1) + '"><span>' + (i + 1) + "</span></button>"; }).join("");
         label();
       }
     };

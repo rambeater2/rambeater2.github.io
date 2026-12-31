@@ -12,6 +12,7 @@
  * ┌─ viewerType: "flipbook"  → MENU & CATALOGUE NHIỀU TRANG (category: "menu")
  * │    pages: [ "./images/trang-1.jpg", "./images/trang-2.jpg", ... ]
  * │      - Thứ tự: trang 1 = bìa trước, trang cuối = bìa sau.
+ * │    pageWidthCm: 21   // (tùy chọn) bề rộng khổ thiết kế 1 trang, mặc định 21 cm; gáy ốc/còng/lò xo tự chừa thêm 2.5 / 3 / 1.5 cm bên cạnh khổ này
  * │    binding: "glue" | "screw" | "ring" | "coil"   // (tùy chọn) kiểu gáy mặc định: gáy keo, gáy ốc, gáy còng, gáy lò xo (nhỏ); người xem đổi được ngay trong khung xem
  * │    HOẶC dùng 1 file PDF thay cho `pages` (web tự tách từng trang, cần có mạng):
  * │      pdf: "./images/menu.pdf"   (chỉ dùng khi mở qua https hoặc http, không dùng khi mở file trực tiếp)
@@ -95,6 +96,7 @@ const PROJECTS_DATA = [
       "Thực đơn 8 trang in offset trên giấy mỹ thuật. Bố cục thoáng, tông kem & rêu, minh họa lá vẽ vector. Lật trang, phóng to để đọc chi tiết từng món.",
     tags: ["Menu", "In offset", "Giấy mỹ thuật"],
     binding: "glue",
+    pageWidthCm: 21,   // bề rộng khổ thiết kế 1 trang (cm), dùng để quy đổi phần gáy chừa thêm: ốc 2.5 cm, còng 3 cm, lò xo 1.5 cm
     cover: "./images/menu-01.svg",
     coverBg: "#8FB56D",
     coverRatio: 4 / 5,
