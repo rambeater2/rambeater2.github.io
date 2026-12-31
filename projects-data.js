@@ -96,6 +96,7 @@ const PROJECTS_DATA = [
       "Thực đơn 8 trang in offset trên giấy mỹ thuật. Bố cục thoáng, tông kem & rêu, minh họa lá vẽ vector. Lật trang, phóng to để đọc chi tiết từng món.",
     tags: ["Menu", "In offset", "Giấy mỹ thuật"],
     binding: "glue",
+    screwStyle: "leather",   // (gáy ốc) "leather" = ốc trong ngoài, bìa da + gỗ; "board" = ốc ngoài bìa bồi
     pageWidthCm: 21,   // bề rộng khổ thiết kế 1 trang (cm), dùng để quy đổi phần gáy chừa thêm: ốc 2.5 cm, còng 3 cm, lò xo 1.5 cm
     cover: "./images/menu-01.svg",
     coverBg: "#8FB56D",

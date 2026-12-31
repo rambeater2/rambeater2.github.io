@@ -336,3 +336,19 @@ a { color: inherit; text-decoration: none; }
 .pf-gut.l { left: 0; border-right: 1px dashed rgba(0,0,0,.28); }
 .pf-gut.r { right: 0; border-left: 1px dashed rgba(0,0,0,.28); }
 .pf-gut b { font: 600 10px/1 var(--mono); color: rgba(0,0,0,.4); writing-mode: vertical-rl; letter-spacing: .08em; white-space: nowrap; }
+
+.vbar [hidden] { display: none !important; }
+/* Lỗ đục trên trang trong */
+.pf-hole { position: absolute; left: 50%; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle at 40% 35%, #1b1b18, #050504); box-shadow: 0 0 0 1px rgba(0,0,0,.25), inset 0 1px 2px rgba(0,0,0,.8); }
+/* Gáy ốc: dải bản lề trên bìa */
+.pf-gut.hinge { background-image: none; }
+.pf-gut.hinge.l { border-right: 3px solid rgba(0,0,0,.6); box-shadow: 1px 0 0 rgba(255,255,255,.12), inset -6px 0 8px -4px rgba(0,0,0,.5); }
+.pf-gut.hinge.r { border-left: 3px solid rgba(0,0,0,.6); box-shadow: -1px 0 0 rgba(255,255,255,.12), inset 6px 0 8px -4px rgba(0,0,0,.5); }
+.pf-gut.hinge.leather { background: repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 2px, transparent 2px 4px), repeating-linear-gradient(-45deg, rgba(0,0,0,.14) 0 2px, transparent 2px 4px), #4b2e1f; }
+.pf-gut.hinge.board { background: linear-gradient(90deg, #0a0a0a, #1d1d1d 55%, #0c0c0c); }
+.pf-gut.hinge b { color: rgba(255,255,255,.32); }
+.pf-sc { position: absolute; left: 50%; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 2px 4px rgba(0,0,0,.6); }
+.pf-gut.leather .pf-sc { background: radial-gradient(circle at 35% 30%, #fff0b8, #d8a94a 45%, #8a6320 100%); }
+.pf-gut.board .pf-sc { background: radial-gradient(circle at 35% 30%, #ffffff, #c5c5c5 45%, #707070 100%); }
+.fb-fx[data-screw="leather"] .fb-screw { background: radial-gradient(circle at 35% 30%, #fff0b8, #d8a94a 45%, #8a6320 100%); }
+.fb-fx.alone[data-bind="screw"] .fb-screw { display: none; }

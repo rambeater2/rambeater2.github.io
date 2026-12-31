@@ -511,19 +511,20 @@
   function pfViewer(el, p, data) {
     var pages = data.pages, dRatio = data.ratio, ratio = data.ratio, N = pages.length, mq = window.matchMedia("(max-width: 720px)");
     var MARGIN = { glue: 0, screw: 2.5, ring: 3, coil: 1.5 }, WCM = p.pageWidthCm || 21; // MARGIN: phần gáy phải chừa thêm cạnh khổ thiết kế (cm); WCM: bề rộng khổ thiết kế (cm)
-    var BINDS = [["glue", "Gáy keo"], ["screw", "Gáy ốc"], ["ring", "Gáy còng"], ["coil", "Gáy lò xo"]], bind = BINDS.some(function (b) { return b[0] === p.binding; }) ? p.binding : "glue";
+    var BINDS = [["glue", "Gáy keo"], ["screw", "Gáy ốc"], ["ring", "Gáy còng"], ["coil", "Gáy lò xo"]], bind = BINDS.some(function (b) { return b[0] === p.binding; }) ? p.binding : "glue", sStyle = p.screwStyle === "board" ? "board" : "leather"; // sStyle: gáy ốc bìa da + gỗ hoặc bìa bồi (ốc ngoài bìa)
     var single = mq.matches, zoom = 1, pf = null, host = null, fx = null, dead = false, soundOn = true, auto = 0, ac = null, thumbsOn = false, startAt = 0, pw = 0;
     el.innerHTML = '<div class="vstage fb-stage" id="fb-stage"><div class="fb-frame" id="fb-frame"><div class="fb-shift" id="fb-shift"></div></div></div><div class="fb-thumbs" id="fb-thumbs" hidden></div>' +
       '<div class="vhint">KÉO GÓC TRANG ĐỂ LẬT</div>' +
       bar([{ items: [{ id: "fb-prev", text: "← Trước" }, { id: "fb-num", text: "" }, { id: "fb-next", text: "Sau →" }] },
         { items: [{ id: "fb-thumb", text: "▦ Trang" }, { id: "fb-snd", text: "🔊 Âm thanh", on: true }, { id: "fb-auto", text: "▶ Tự lật" }, { id: "fb-zoom", text: "🔍 Phóng to" }, { id: "fb-full", text: "⛶ Toàn màn hình" }] },
         { label: "GÁY SÁCH", items: BINDS.map(function (b) { return { id: "fb-b-" + b[0], text: b[1], data: b[0], on: b[0] === bind }; }) },
+        { label: "KIỂU ỐC", items: [{ id: "fb-s-leather", text: "Bìa da + gỗ", data: "leather", on: sStyle === "leather" }, { id: "fb-s-board", text: "Bìa bồi (ốc ngoài)", data: "board", on: sStyle === "board" }] },
         { items: [{ id: "fb-binfo", text: "" }] }]);
     var stage = $("#fb-stage", el), frame = $("#fb-frame", el), shiftEl = $("#fb-shift", el), thumbs = $("#fb-thumbs", el), num = $("#fb-num", el);
     num.className = "fb-pageno"; num.disabled = true;
     if (!document.fullscreenEnabled) $("#fb-full", el).hidden = true;
 
-    function applyRatio() { ratio = dRatio * (1 + MARGIN[bind] / WCM); var bi = $("#fb-binfo", el); bi.disabled = true; bi.textContent = MARGIN[bind] ? "Chừa gáy " + MARGIN[bind] + " cm · khổ trang " + (WCM + MARGIN[bind]) + " cm" : "Không chừa thêm gáy"; }
+    function applyRatio() { ratio = dRatio * (1 + MARGIN[bind] / WCM); var bi = $("#fb-binfo", el); $("#fb-s-leather", el).parentNode.hidden = bind !== "screw"; bi.disabled = true; bi.textContent = MARGIN[bind] ? "Chừa gáy " + MARGIN[bind] + " cm · khổ trang " + (WCM + MARGIN[bind]) + " cm" : "Không chừa thêm gáy"; }
     applyRatio();
     function idx() { return pf ? pf.getCurrentPageIndex() : 0; }
     function label() {
@@ -538,7 +539,7 @@
     function depth(i) {
       if (!fx) return;
       var spread = !single && i > 0 && i + 1 <= N - 1, gone = i, left = i === 0 ? 0 : (spread ? i : i), right = N - 1 - i - (spread ? 1 : 0), mx = Math.min(16, Math.max(4, pw * 0.035));
-      fx.classList.toggle("spread", spread); fx.classList.toggle("single", single);
+      fx.classList.toggle("spread", spread); fx.classList.toggle("alone", !spread); fx.classList.toggle("single", single);
       var l = fx.querySelector(".fb-stack.l"), r = fx.querySelector(".fb-stack.r");
       l.style.width = (left > 0 ? 1.5 + mx * left / N : 0) + "px"; r.style.width = (right > 0 ? 1.5 + mx * right / N : 0) + "px";
     }
@@ -571,9 +572,13 @@
       fx = document.createElement("div"); fx.className = "fb-fx"; fx.innerHTML = '<i class="fb-floor"></i><i class="fb-stack l"></i><i class="fb-stack r"></i><i class="fb-curve l"></i><i class="fb-curve r"></i><i class="fb-crease"></i><div class="fb-bind"></div>'; shiftEl.appendChild(fx);
       size(); bindUI();
       var els_i = 0, els = pages.map(function (g) {
-        var d = document.createElement("div"), m = MARGIN[bind], fr = 1 / (1 + m / WCM), leftPage = !single && els_i % 2 === 1; d.className = "pf-page"; els_i++;
-        // Khổ chừa gáy: ảnh thiết kế giữ nguyên tỉ lệ, phần giấy trắng chừa thêm nằm phía gáy (có đường nét đứt đánh dấu)
-        var side = m ? ";width:" + (fr * 100).toFixed(3) + "%" + (leftPage ? "" : ";margin-left:auto") : "", gut = m ? '<i class="pf-gut ' + (leftPage ? "r" : "l") + '" style="width:' + ((1 - fr) * 100).toFixed(3) + '%"><b>' + m + " cm</b></i>" : "";
+        var d = document.createElement("div"), m = MARGIN[bind], fr = 1 / (1 + m / WCM), pi = els_i, leftPage = !single && pi % 2 === 1, isCov = pi === 0 || pi === N - 1; d.className = "pf-page"; els_i++;
+        // Khổ chừa gáy: ảnh thiết kế giữ nguyên tỉ lệ, phần chừa thêm nằm phía gáy. Gáy ốc: bìa là dải bản lề (da hoặc bồi) có rãnh gập + 3 ốc; trang trong có 3 lỗ đục. Gáy còng: 4 lỗ đục
+        var side = m ? ";width:" + (fr * 100).toFixed(3) + "%" + (leftPage ? "" : ";margin-left:auto") : "", gut = "";
+        if (m) {
+          var cm1 = pw / (WCM + m), hinge = bind === "screw" && isCov, ys = bind === "ring" ? [0.14, 0.38, 0.62, 0.86] : bind === "screw" ? [0.14, 0.5, 0.86] : [], dd = Math.max(8, Math.min(20, (hinge ? 0.95 : 0.7) * cm1)).toFixed(1);
+          gut = '<i class="pf-gut ' + (leftPage ? "r" : "l") + (hinge ? " hinge " + sStyle : "") + '" style="width:' + ((1 - fr) * 100).toFixed(3) + '%">' + ys.map(function (y) { return '<u class="' + (hinge ? "pf-sc" : "pf-hole") + '" style="top:' + (y * 100) + "%;width:" + dd + "px;height:" + dd + 'px"></u>'; }).join("") + "<b>" + m + " cm</b></i>";
+        }
         if (g.missing) { d.classList.add("missing"); d.textContent = "Không tải được ảnh trang " + g.file; } else d.innerHTML = '<div class="pf-img" style="' + pageStyle(g) + side + '"></div>' + gut; // lib ghi đè style của trang nên ảnh nằm ở lớp con
         return d;
       });
@@ -594,7 +599,7 @@
     }
     // Kiểu gáy sách: keo (gáy phẳng, cong về gáy), ốc (Chicago screw), còng (khoen còng), lò xo (xoắn nhỏ) — vẽ dọc đường gáy giữa sách
     function bindUI() {
-      if (!fx) return; fx.dataset.bind = bind;
+      if (!fx) return; fx.dataset.bind = bind; fx.dataset.screw = sStyle;
       var ph = Math.round(pw / ratio), h = "", k, n, c = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
       var u = pw / (WCM + MARGIN[bind]); // px / cm
       if (bind === "coil") { var pitch = c(pw * 0.026, 7, 14), w = c(2 * 0.7 * u / 0.82, 10, 60); n = Math.max(12, Math.floor(ph / pitch)); for (k = 0; k < n; k++) h += '<i class="fb-coil" style="top:' + ((k + 0.5) * ph / n).toFixed(1) + "px;width:" + w.toFixed(1) + 'px"></i>'; }
@@ -602,6 +607,7 @@
       else if (bind === "screw") { var d = c(1.1 * u, 10, 26); [0.12, 0.5, 0.88].forEach(function (y) { h += '<i class="fb-screw" style="top:' + (y * ph).toFixed(1) + "px;width:" + d.toFixed(1) + "px;height:" + d.toFixed(1) + 'px"></i>'; }); }
       fx.querySelector(".fb-bind").innerHTML = h;
     }
+    $("#fb-s-leather", el).parentNode.addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); sStyle = b.dataset.v; build(); });
     $("#fb-b-glue", el).parentNode.addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); bind = b.dataset.v; applyRatio(); build(); });
     function relayout() { size(); bindUI(); if (pf) { pf.update(); shift(); } }
     function stopAuto() { clearInterval(auto); auto = 0; var b = $("#fb-auto", el); b.textContent = "▶ Tự lật"; b.classList.remove("is-on"); }
