@@ -1237,18 +1237,19 @@
   /* ============ 4. HASHTAG SCALE ============ */
   function hashtagViewer(el, p) {
     var Wc = p.widthCm || 40, Hc = p.heightCm || 20, L = p.handleCm || Hc * 0.4, TH = (p.thicknessMm || 5) / 10;
-    var state = { rulers: false, ref: "none", scene: "bokeh" }, dead = false, raf = 0, calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches, ang = -20, tilt = 0, vel = 0, spin = !calm, goal = null, drag = null, prev = 0, tag, side;
+    var state = { rulers: false, ref: "none", scene: "bokeh", hx: 0, hy: 0 }, hbx = 0, hby = 0, hW = 0, hH = 0, ppcNow = 1, hd = null, dead = false, raf = 0, calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches, ang = -20, tilt = 0, vel = 0, spin = !calm, goal = null, drag = null, prev = 0, tag, side;
     el.innerHTML = '<div class="vstage hs-stage" id="hs-stage" data-scene="bokeh"><div class="hs-world" id="hs-world"></div></div><div class="vhint">KÉO ĐỂ XOAY 360° · FORMEX ' + (p.thicknessMm || 5) + 'MM</div>' +
       bar([{ items: [{ id: "hs-spin", text: spin ? "⏸ Dừng xoay" : "▶ Tự xoay", on: spin }, { id: "hs-front", text: "Mặt trước" }, { id: "hs-back", text: "Mặt sau" }] }, { items: [{ id: "hs-ruler", text: "📏 Thước đo cm" }] },
         { label: "ĐỐI CHIẾU", items: [{ text: "Không", data: "none", on: true }, { text: "Khổ A4", data: "a4" }, { text: "Vai & tay cầm", data: "human" }] },
         { label: "NỀN", items: [{ text: "Tiệc đèn (Bokeh)", data: "bokeh", on: true }, { text: "Sự kiện sáng", data: "day" }, { text: "Nền tối", data: "dark" }] }]);
-    var stage = $("#hs-stage", el), world = $("#hs-world", el), groups = el.querySelectorAll(".vgroup");
+    var stage = $("#hs-stage", el), world = $("#hs-world", el), groups = el.querySelectorAll(".vgroup"), hint0 = $(".vhint", el).textContent;
 
     function build() {
       var a4 = state.ref === "a4", human = state.ref === "human";
       var Hh = Math.max(66, Hc + 26), Ww = a4 ? Wc + 29.7 + 18 : Math.max(70, Wc + 16);
       var ppc = Math.min(stage.clientWidth * 0.94 / Ww, (stage.clientHeight - 20) * 0.94 / Hh);
       var x0 = a4 ? Ww - Wc - 6 : (Ww - Wc) / 2, hb = Hh - 22, ht = hb - Hc, px = function (v) { return (v * ppc).toFixed(2) + "px"; };
+      ppcNow = ppc; hbx = x0 + Wc / 2 - 4; hby = hb - L * 0.5 - 4.5; hW = Ww; hH = Hh;
       world.style.width = px(Ww); world.style.height = px(Hh);
       var h = "";
       if (human) {
@@ -1278,7 +1279,14 @@
         '<div class="hs-line" style="left:' + px(x0 + Wc + 2) + ";top:" + px(ht) + ";width:1px;height:" + px(Hc) + '"></div>' +
         '<div class="hs-line" style="left:' + px(x0 + Wc + 1.4) + ";top:" + px(ht) + ';width:' + px(1.2) + ';height:1px"></div><div class="hs-line" style="left:' + px(x0 + Wc + 1.4) + ";top:" + px(hb) + ';width:' + px(1.2) + ';height:1px"></div>' +
         '<span class="hs-lbl" style="left:' + px(x0 + Wc + 2) + ";top:" + px(ht + Hc / 2) + '">' + Hc + " cm</span></div>";
-      world.innerHTML = h; tag = $("#hs-tag", world); side = $(".hs-side", world); pose();
+      world.innerHTML = h; tag = $("#hs-tag", world); side = $(".hs-side", world); placeHand(); pose();
+      $(".vhint", el).textContent = human ? "KÉO BÀN TAY ĐỂ CANH VÀO CÁN · NHẤP ĐÚP ĐỂ ĐẶT LẠI" : hint0;
+    }
+    // Bàn tay kéo được: state.hx/hy là độ lệch (cm) so với vị trí mặc định ngay giữa cán
+    function placeHand() {
+      var hn = $(".hs-hand", world); if (!hn) return;
+      state.hx = clamp(state.hx, -hbx, hW - 8 - hbx); state.hy = clamp(state.hy, -hby, hH - 9 - hby);
+      hn.style.left = ((hbx + state.hx) * ppcNow).toFixed(2) + "px"; hn.style.top = ((hby + state.hy) * ppcNow).toFixed(2) + "px";
     }
     function pose() {
       if (!tag) return;
@@ -1308,6 +1316,15 @@
     });
     function drop(e) { if (drag && e.timeStamp - (drag.t || 0) > 80) vel = 0; drag = null; }
     stage.addEventListener("pointerup", drop); stage.addEventListener("pointercancel", drop);
+    world.addEventListener("pointerdown", function (e) {
+      var hn = e.target.closest && e.target.closest(".hs-hand"); if (!hn || e.button) return;
+      e.stopPropagation(); face(0); // quay hashtag về mặt trước để canh tay cho dễ
+      hd = { x: e.clientX, y: e.clientY, hx: state.hx, hy: state.hy }; hn.classList.add("drag"); if (hn.setPointerCapture) hn.setPointerCapture(e.pointerId);
+    });
+    world.addEventListener("pointermove", function (e) { if (!hd) return; state.hx = hd.hx + (e.clientX - hd.x) / ppcNow; state.hy = hd.hy + (e.clientY - hd.y) / ppcNow; placeHand(); });
+    function dropHand() { hd = null; var hn = $(".hs-hand", world); if (hn) hn.classList.remove("drag"); }
+    world.addEventListener("pointerup", dropHand); world.addEventListener("pointercancel", dropHand);
+    world.addEventListener("dblclick", function (e) { if (e.target.closest && e.target.closest(".hs-hand")) { state.hx = state.hy = 0; placeHand(); } });
     var rb = $("#hs-ruler", el);
     rb.onclick = function () { state.rulers = !state.rulers; stage.classList.toggle("rulers-on", state.rulers); rb.classList.toggle("is-on", state.rulers); if (state.rulers) face(0); }; // đo thì quay về mặt trước
     groups[2].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); state.ref = b.dataset.v; build(); });
