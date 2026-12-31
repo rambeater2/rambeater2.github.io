@@ -701,7 +701,7 @@
         if (k === "warm") { hemi.intensity = 0.28; hemi.color.set(0xffe2bd); key.color.set(0xffc27a); key.intensity = 1.9; key.position.set(-5, 3, 3.5); fill.intensity = 0.12; rim.intensity = 0.9; }
         else { hemi.intensity = 0.9; hemi.color.set(0xffffff); key.color.set(0xffffff); key.intensity = 1.1; key.position.set(3, 6, 4); fill.intensity = 0.4; rim.intensity = 0; }
       }
-      var floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.45 }));
+      var floorBase = 0, floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.45 }));
       floor.rotation.x = -Math.PI / 2; floor.position.y = -H / 2 - 0.002; floor.receiveShadow = true; scene.add(floor);
 
       var f = m.faces || {}, names = ["front", "back", "side", "top", "bottom"].filter(function (k) { return f[k]; });
@@ -718,7 +718,7 @@
           if (cur) { scene.remove(cur.root); disposeTree(cur.root); cur = null; }
           var sz = model.size || [20, 20, 10], fold = model.shape === "box" && !!model.boxType;
           var sc2 = fold ? 3 / Math.max(sz[0], sz[1], sz[2]) : 3 / sz[1], w = sz[0] * sc2, h = sz[1] * sc2, d = sz[2] * sc2;
-          floor.position.y = -h / 2 - 0.002;
+          floor.position.y = floorBase = -h / 2 - 0.002;
           var paper = new THREE.Color(model.color || "#dddddd");
           var mat = function (t) { return new THREE.MeshStandardMaterial({ map: t || null, color: t ? 0xffffff : paper, roughness: 0.62, metalness: 0.02, side: THREE.DoubleSide }); };
           var g = new THREE.Group(), api = null;
@@ -751,9 +751,8 @@
         }
         $("#td-reset", el).onclick = function () { var h = new THREE.Spherical().setFromVector3(home.clone().sub(controls.target)); flyTo(h.theta, h.phi, h.radius); };
         var slider = $("#td-slider", el);
-        function setSlider(v) { slider.value = v; slider.style.setProperty("--p", v + "%"); if (cur && cur.api) cur.api.update(v / 100); }
+        function setSlider(v) { slider.value = v; slider.style.setProperty("--p", v + "%"); if (cur && cur.api) { cur.api.update(v / 100); floor.position.y = floorBase + cur.api.getLift(); } }
         if (slider) { slider.addEventListener("input", function () { stopAuto(); setSlider(+slider.value); }); setSlider(0); }
-        if (m.variants && m.variants.length) vgroups[1].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); buildModel(Object.assign({}, m, m.variants[+b.dataset.v])); if (slider) setSlider(0); });
         var vgroups = el.querySelectorAll(".vbar .vgroup");
         if (m.variants && m.variants.length) vgroups[2].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); buildModel(Object.assign({}, m, m.variants[+b.dataset.v])); if (slider) setSlider(0); });
         el.querySelectorAll(".vgroup")[1].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (b) flyTo(VIEW[b.dataset.v][0], VIEW[b.dataset.v][1], home.length()); });
@@ -864,15 +863,25 @@
       applyHinges(1); motion(1); root.updateMatrixWorld(true);
       var bb = new THREE.Box3().setFromObject(rig), c = bb.getCenter(new V()), bs = bb.getSize(new V());
       var fit = Math.min(1, 4.6 / Math.max(bs.x, bs.z)), aboutX = bs.x >= bs.z, R = (aboutX ? bs.z : bs.x) / 2;
+      // Giữ phần cao nhất của khổ gấp (nắp bật lên, vách dựng) luôn nằm trong khung nhìn: vượt ngưỡng thì thu nhỏ mượt theo chiều cao
+      var baseY = root.position.y, topLim = 1.55 - baseY, liftMax = Math.max(0, -baseY - 0.9) * 1.6, lift = 0; // hộp cao: nâng dần khổ trải (và sàn) để không tụt khỏi đáy khung
+      function clampTop() {
+        rig.scale.setScalar(1); rig.position.set(0, 0, 0); flipG.rotation.set(0, 0, 0); flipG.position.set(0, 0, 0);
+        root.updateMatrixWorld(true);
+        var top = new THREE.Box3().setFromObject(rig).max.y - root.position.y;
+        return top > topLim ? topLim / top : 1;
+      }
       function update(u) {
         applyHinges(u); motion(u);
-        var k = seg(u, 0.45, 0.9), fs2 = 1 + (fit - 1) * k, fl = seg(u, 0.9, 1), phi = PI * fl;
+        var cl = clampTop();
+        lift = liftMax * seg(u, 0.45, 0.9); root.position.y = baseY + lift;
+        var k = seg(u, 0.45, 0.9), fs2 = (1 + (fit - 1) * k) * cl, fl = seg(u, 0.9, 1), phi = PI * fl;
         rig.scale.setScalar(fs2); rig.position.set(-c.x * fs2 * k, 0, -c.z * fs2 * k);
         if (aboutX) flipG.rotation.set(phi, 0, 0); else flipG.rotation.set(0, 0, phi);
         flipG.position.y = R * fit * Math.sin(phi) + th * fs2 * fl;
       }
       update(0);
-      return { update: update };
+      return { update: update, getLift: function () { return lift; } };
     }
 
     function ribbonGeo(curve, width, n) {
