@@ -31,8 +31,8 @@
  * │        top:   "./images/..",     // nắp trên (chỉ dùng với "box"; tỉ lệ rộng : sâu)
  * │        bottom: "./images/..",   // (tùy chọn) mặt đáy (tỉ lệ rộng : sâu)
  * │      },
- * │      handleColor: "#2E4A27",     // (tùy chọn) màu quai của túi
- * │      handleType: "cord" | "ribbon",   // (túi) "cord" = quai dây (mặc định); "ribbon" = quai ruy băng dẹt 2 cm luồn qua 2 khe
+ * │      handleColor: "#2E4A27", ribbonColor: "#89B068",  // (túi, tùy chọn) màu quai dây / quai ruy băng
+ * │      handleType: "cord" | "ribbon",   // (túi) quai mặc định khi mở; khung xem có nút đổi giữa "cord" = quai dây luồn mắt cáo và "ribbon" = quai ruy băng dẹt 2 cm luồn khe
  * │      boxType: "folding-eflute" | "rigid-two-piece" | "magnetic-flip" | "sleeve-tray" | "nested-set" | "tuck-end",
  * │        // (hộp) quy cách — có thanh trượt mở khổ trải 0–100%. folding-eflute = hộp xếp sóng E (dày 1.5mm);
  * │        // rigid-two-piece = âm dương (nắp + đáy rời); magnetic-flip = nam châm, nắp liền lật qua gáy, có lưỡi gà;
@@ -108,10 +108,10 @@ const PROJECTS_DATA = [
     viewerType: "3d-packaging",
     badge: "3D 360°",
     title: "Túi giấy Trà Sơn",
-    summary: "Túi giấy kraft cán mờ, quai dây — xoay 360°.",
+    summary: "Túi giấy cán mờ — đổi qua lại quai dây mắt cáo hoặc quai ruy băng, xoay 360°.",
     description:
-      "Túi giấy 24 × 32 × 10 cm, giấy mỹ thuật cán mờ, quai dây cotton. Kéo để xoay, đổi ánh sáng để xem khối và nếp gấp hông túi.",
-    tags: ["Túi giấy", "Cán mờ", "24×32×10 cm"],
+      "Túi giấy 24 × 32 × 10 cm, giấy mỹ thuật cán mờ. Chọn quai dây luồn mắt cáo hoặc quai ruy băng satin bản 2 cm luồn khe (có thể tải texture riêng cho ruy băng). Kéo để xoay, đổi ánh sáng để xem khối và nếp gấp hông túi.",
+    tags: ["Túi giấy", "Quai dây / ruy băng", "24×32×10 cm"],
     cover: "./images/bag-front.svg",
     coverBg: "#B4472F",
     coverRatio: 3 / 4,
@@ -119,8 +119,9 @@ const PROJECTS_DATA = [
       shape: "bag",
       size: [24, 32, 10],
       color: "#E6D9BC",
-      handleColor: "#2E4A27",
-      handleType: "cord",
+      handleColor: "#2E4A27",   // màu quai dây
+      ribbonColor: "#89B068",   // màu quai ruy băng
+      handleType: "cord",       // quai mặc định khi mở: "cord" | "ribbon" (người xem đổi được trong khung xem)
       faces: { front: "./images/bag-front.svg", back: "./images/bag-back.svg", side: "./images/bag-side.svg" },
     },
   },
@@ -148,29 +149,8 @@ const PROJECTS_DATA = [
     },
   },
   {
-    id: "ribbon-bag",
-    code: "04",
-    category: "3d",
-    viewerType: "3d-packaging",
-    badge: "3D 360°",
-    title: "Túi giấy quai ruy băng",
-    summary: "Túi giấy 24×32×10 cm, quai ruy băng satin luồn khe.",
-    description:
-      "Túi giấy mỹ thuật với quai ruy băng satin bản 2 cm, luồn qua 2 khe ngang ở miệng túi. Xoay 360° để xem ruy băng uốn mềm và độ bóng satin.",
-    tags: ["Túi giấy", "Quai ruy băng", "24×32×10 cm"],
-    cover: "./images/bag-front.svg",
-    model: {
-      shape: "bag",
-      size: [24, 32, 10],
-      color: "#E6D9BC",
-      handleColor: "#89B068",
-      handleType: "ribbon",
-      faces: { front: "./images/bag-front.svg", back: "./images/bag-back.svg", side: "./images/bag-side.svg" },
-    },
-  },
-  {
     id: "box-specs",
-    code: "05",
+    code: "04",
     category: "3d",
     viewerType: "3d-packaging",
     badge: "3D 360°",
@@ -200,7 +180,7 @@ const PROJECTS_DATA = [
   },
   {
     id: "xanh-hon-banner",
-    code: "06",
+    code: "05",
     category: "banner",
     viewerType: "flat-interactive",
     badge: "INTERACTIVE",
@@ -215,7 +195,7 @@ const PROJECTS_DATA = [
   },
   {
     id: "moss-fest-poster",
-    code: "07",
+    code: "06",
     category: "banner",
     viewerType: "flat-interactive",
     badge: "SCALE MOCKUP",
@@ -232,7 +212,7 @@ const PROJECTS_DATA = [
   },
   {
     id: "tiec-2026-hashtag",
-    code: "08",
+    code: "07",
     category: "hashtag",
     viewerType: "hashtag-scale",
     badge: "SCALE MOCKUP",

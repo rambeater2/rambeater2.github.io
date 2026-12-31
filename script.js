@@ -661,7 +661,7 @@
   function packaging3DViewer(el, p) {
     var m = p.model, dead = false, raf = 0, ro, renderer, scene, controls, cur = null, buildModel;
     var folds = m.shape === "box" && (m.boxType || (m.variants && m.variants.length));
-    var isBox = m.shape === "box", SOFT = { value: 1 }, hand = { color: null, tex: null, upload: false }; // SOFT: độ mềm cạnh (1 = mềm, 0 = sắc nét); hand: màu/texture quai do người xem chọn
+    var isBox = m.shape === "box", SOFT = { value: 1 }, hand = { type: m.handleType || "cord", colors: {}, tex: null, upload: false }; // SOFT: độ mềm cạnh (1 = mềm, 0 = sắc nét); hand: loại quai, màu và texture (chỉ ruy băng) do người xem chọn
     var DIMS = m.shape === "box" ? [["Dài", 0], ["Rộng", 2], ["Cao", 1]] : [["Rộng", 0], ["Cao", 1], ["Hông", 2]]; // chỉ số trong model.size = [x, y, z]
     var BOX_LABELS = { "folding-eflute": "Hộp sóng E", "rigid-two-piece": "Âm dương", "magnetic-flip": "Nam châm", "sleeve-tray": "Có áo", "nested-set": "Hộp lồng", "tuck-end": "Nắp gài", "crash-lock-bottom": "Đáy khóa 4 cánh", "double-door-rigid": "Hộp 2 cánh" };
     var groupsDef = [{ items: [{ id: "td-auto", text: "⏸ Dừng xoay", on: true }, { id: "td-reset", text: "↺ Reset góc nhìn" }] },
@@ -674,8 +674,10 @@
       '<div class="td-size" id="td-size"><span class="td-ul">KÍCH THƯỚC (cm)</span>' + DIMS.map(function (d) { return '<label class="td-dim"><span>' + d[0] + '</span><input type="number" min="1" max="200" step="0.5" inputmode="decimal" data-i="' + d[1] + '" aria-label="' + d[0] + ' (cm)"></label>'; }).join("") +
       (isBox ? '<label class="td-dim"><span>Bìa (gsm)</span><input type="number" min="100" max="3000" step="50" inputmode="numeric" data-g="1" aria-label="Định lượng bìa (gsm)"></label><span class="td-ul" id="td-th"></span>' : "") +
       '<button type="button" class="vbtn" id="td-szreset">Về mặc định</button><span class="td-ul td-sheet" id="td-sheet"></span></div>' +
-      (!isBox ? '<div class="td-size td-handle"><span class="td-ul">QUAI</span><label class="td-dim"><span>Màu</span><input type="color" id="td-hcol" aria-label="Màu quai"></label>' +
-        '<div class="vgroup" id="td-hmat"><button type="button" class="vbtn is-on" data-v="plain">Trơn</button><button type="button" class="vbtn" data-v="cotton">Vân cotton</button><button type="button" class="vbtn" data-v="braid">Dây bện</button><button type="button" class="vbtn" data-v="upload">Tải ảnh…</button></div>' +
+      (!isBox ? '<div class="td-size td-handle"><span class="td-ul">QUAI</span>' +
+        '<div class="vgroup" id="td-htype"><button type="button" class="vbtn" data-v="cord">Quai dây</button><button type="button" class="vbtn" data-v="ribbon">Ruy băng</button></div>' +
+        '<label class="td-dim"><span>Màu</span><input type="color" id="td-hcol" aria-label="Màu quai"></label>' +
+        '<div class="vgroup" id="td-hmat" hidden><button type="button" class="vbtn is-on" data-v="plain">Trơn</button><button type="button" class="vbtn" data-v="cotton">Vân cotton</button><button type="button" class="vbtn" data-v="braid">Dây bện</button><button type="button" class="vbtn" data-v="upload">Tải ảnh…</button></div>' +
         '<input type="file" id="td-hfile" accept="image/*" hidden><button type="button" class="vbtn" id="td-hreset">Về mặc định</button></div>' : "") +
       bar(groupsDef);
     var stage = $("#td-stage", el), msg = $("#td-msg", el);
@@ -739,7 +741,7 @@
         var vi = 0, custom = {};
         function curModel() {
           var o = Object.assign({}, m.variants && m.variants.length ? Object.assign({}, m, m.variants[vi]) : m, custom[vi] || {});
-          if (!isBox) { if (hand.color) o.handleColor = hand.color; else if (hand.tex && hand.upload) o.handleColor = "#ffffff"; o.handleTex = hand.tex; }
+          if (!isBox) { var ht = hand.type, hc = hand.colors[ht]; o.handleType = ht; o.handleColor = hc || (ht === "ribbon" ? m.ribbonColor || "#89B068" : m.handleColor || "#2E4A27"); o.handleTex = null; if (ht === "ribbon" && hand.tex) { o.handleTex = hand.tex; if (!hc && hand.upload) o.handleColor = "#ffffff"; } } // texture chỉ áp dụng cho ruy băng
           return o;
         }
         buildModel(curModel());
@@ -801,21 +803,26 @@
 
         /* ----- Quai túi: chọn màu, vân cotton / dây bện hoặc tải ảnh texture (chỉ giữ trong phiên xem) ----- */
         if (!isBox) {
-          var hcol = $("#td-hcol", el), hfile = $("#td-hfile", el), hmat = $("#td-hmat", el), dflt = (m.handleColor && /^#[0-9a-f]{6}$/i.test(m.handleColor)) ? m.handleColor : "#2E4A27";
-          hcol.value = dflt;
-          hcol.addEventListener("input", function () { hand.color = hcol.value; buildModel(curModel()); });
+          var hcol = $("#td-hcol", el), hfile = $("#td-hfile", el), hmat = $("#td-hmat", el), htype = $("#td-htype", el), type0 = m.handleType || "cord";
+          function syncHandle() {
+            [].forEach.call(htype.querySelectorAll(".vbtn"), function (b) { b.classList.toggle("is-on", b.dataset.v === hand.type); });
+            hcol.value = curModel().handleColor === "#ffffff" && !hand.colors[hand.type] ? "#ffffff" : curModel().handleColor; hmat.hidden = hand.type !== "ribbon"; // chỉ ruy băng có phần texture
+          }
+          hcol.addEventListener("input", function () { hand.colors[hand.type] = hcol.value; buildModel(curModel()); });
+          htype.addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b || b.dataset.v === hand.type) return; hand.type = b.dataset.v; syncHandle(); buildModel(curModel()); });
           hmat.addEventListener("click", function (e) {
             var b = e.target.closest(".vbtn"); if (!b) return;
             if (b.dataset.v === "upload") { hfile.click(); return; }
-            setOn(this, b); hand.tex = b.dataset.v === "plain" ? null : makeHandleTex(b.dataset.v); hand.upload = false; buildModel(curModel());
+            setOn(this, b); hand.tex = b.dataset.v === "plain" ? null : makeHandleTex(b.dataset.v); hand.upload = false; syncHandle(); buildModel(curModel());
           });
           hfile.addEventListener("change", function () {
             var f = hfile.files && hfile.files[0]; if (!f) return;
             var url = URL.createObjectURL(f), img = new Image();
-            img.onload = function () { if (dead) return; hand.tex = new THREE.Texture(img); hand.tex.encoding = THREE.sRGBEncoding; hand.tex.needsUpdate = true; hand.upload = true; setOn(hmat, hmat.querySelector('[data-v="upload"]')); buildModel(curModel()); };
+            img.onload = function () { if (dead) return; hand.tex = new THREE.Texture(img); hand.tex.encoding = THREE.sRGBEncoding; hand.tex.needsUpdate = true; hand.upload = true; setOn(hmat, hmat.querySelector('[data-v="upload"]')); syncHandle(); buildModel(curModel()); };
             img.onerror = function () { URL.revokeObjectURL(url); }; img.src = url; hfile.value = "";
           });
-          $("#td-hreset", el).onclick = function () { hand.color = null; hand.tex = null; hand.upload = false; hcol.value = dflt; setOn(hmat, hmat.querySelector('[data-v="plain"]')); buildModel(curModel()); };
+          $("#td-hreset", el).onclick = function () { hand.colors = {}; hand.tex = null; hand.upload = false; hand.type = type0; setOn(hmat, hmat.querySelector('[data-v="plain"]')); syncHandle(); buildModel(curModel()); };
+          syncHandle();
         }
       });
     }
@@ -1070,13 +1077,21 @@
       });
       var bottom = new THREE.Mesh(sized(new THREE.PlaneGeometry(W, D), W, D), mat(T.bottom || foldedBottom(W, D, model.color))); bottom.rotation.x = Math.PI / 2; bottom.position.y = -H / 2 + 0.003; g.add(bottom);
       if (model.handleType === "ribbon") { buildRibbon(g, W, H, D, model); return; }
-      var hm = new THREE.MeshStandardMaterial({ color: model.handleColor || "#2E4A27", roughness: 0.96, metalness: 0 }), hmap = handleTexture(model, 22, 2);
-      if (hmap) hm.map = hmap;
+      // Quai dây thường: dây luồn qua lỗ mắt cáo (khoen kim loại) đóng ở mặt trước và mặt sau, nút thắt nằm bên trong túi
+      var hm = new THREE.MeshStandardMaterial({ color: model.handleColor || "#2E4A27", roughness: 0.96, metalness: 0 });
+      var metal = new THREE.MeshStandardMaterial({ color: model.eyeletColor || "#cfc7b0", roughness: 0.38, metalness: 0.6, side: THREE.DoubleSide }), holeM = new THREE.MeshBasicMaterial({ color: 0x070908, side: THREE.DoubleSide });
       [1, -1].forEach(function (sg) {
-        var z = sg * (D / 2 - 0.03), y0 = H / 2 - H * 0.05, a = W * 0.22;
-        var curve = new THREE.CatmullRomCurve3(handlePts(sg, z, a, y0, H), false, "centripetal");
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.03, 10, false), hm));
-        [-a, a].forEach(function (x) { var k = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), hm); k.position.set(x, y0, z + sg * 0.01); g.add(k); });
+        var zf = sg * D / 2, y0 = H / 2 - H * 0.07, a = W * 0.22;
+        var arc = handlePts(sg, zf, a, y0, H), tail = 0.12;
+        var curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-a, y0 - 0.02, zf - sg * tail)].concat(arc, [new THREE.Vector3(a, y0 - 0.02, zf - sg * tail)]), false, "centripetal");
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 90, 0.026, 10, false), hm));
+        [-a, a].forEach(function (x) {
+          var hole = new THREE.Mesh(new THREE.CircleGeometry(0.046, 24), holeM); hole.position.set(x, y0, zf + sg * 0.004);
+          var flange = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.095, 28), metal); flange.position.set(x, y0, zf + sg * 0.006);
+          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.015, 10, 28), metal); ring.position.set(x, y0, zf + sg * 0.008);
+          if (sg < 0) { hole.rotation.y = flange.rotation.y = Math.PI; }
+          g.add(hole, flange, ring);
+        });
       });
     }
 
