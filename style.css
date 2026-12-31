@@ -296,3 +296,5 @@ a { color: inherit; text-decoration: none; }
 .code-box div { display: flex; gap: 8px; } .code-box button { flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--text); font-weight: 700; }
 .code-box button[type=submit] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 @media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
+.td-dim input[type=color] { width: 34px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); cursor: pointer; }
+.td-handle .vgroup { flex-wrap: wrap; justify-content: center; }

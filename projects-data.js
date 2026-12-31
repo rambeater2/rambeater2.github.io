@@ -38,6 +38,7 @@
  * │        // rigid-two-piece = âm dương (nắp + đáy rời); magnetic-flip = nam châm, nắp liền lật qua gáy, có lưỡi gà;
  * │        // sleeve-tray = có áo trượt + khay; nested-set = hộp mẹ + hộp con; tuck-end = giấy mềm nắp gài;
  * │        // crash-lock-bottom = đáy khóa 4 cánh (mở khóa đáy theo thứ tự); double-door-rigid = hộp cứng 2 cánh mở đối xứng
+ * │      gsm: 1200,                  // (hộp, tùy chọn) định lượng bìa carton, mặc định 1200gsm ≈ dày 2 mm; xem có thể đổi ngay trong khung xem
  * │      inner: "#EDE5D2", edge: "#8d8a80",  // (hộp, tùy chọn) màu mặt trong và màu mép bìa
  * │      variants: [ { boxType, label, size, color, inner, edge }, ... ]  // (tùy chọn) hiện bộ chọn quy cách để đổi nhanh trong modal
  * │    }

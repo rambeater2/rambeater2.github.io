@@ -661,16 +661,22 @@
   function packaging3DViewer(el, p) {
     var m = p.model, dead = false, raf = 0, ro, renderer, scene, controls, cur = null, buildModel;
     var folds = m.shape === "box" && (m.boxType || (m.variants && m.variants.length));
+    var isBox = m.shape === "box", SOFT = { value: 1 }, hand = { color: null, tex: null, upload: false }; // SOFT: độ mềm cạnh (1 = mềm, 0 = sắc nét); hand: màu/texture quai do người xem chọn
     var DIMS = m.shape === "box" ? [["Dài", 0], ["Rộng", 2], ["Cao", 1]] : [["Rộng", 0], ["Cao", 1], ["Hông", 2]]; // chỉ số trong model.size = [x, y, z]
     var BOX_LABELS = { "folding-eflute": "Hộp sóng E", "rigid-two-piece": "Âm dương", "magnetic-flip": "Nam châm", "sleeve-tray": "Có áo", "nested-set": "Hộp lồng", "tuck-end": "Nắp gài", "crash-lock-bottom": "Đáy khóa 4 cánh", "double-door-rigid": "Hộp 2 cánh" };
     var groupsDef = [{ items: [{ id: "td-auto", text: "⏸ Dừng xoay", on: true }, { id: "td-reset", text: "↺ Reset góc nhìn" }] },
       { label: "XEM MẶT", items: [{ text: "Trước", data: "front" }, { text: "Hông", data: "side" }, { text: "Sau", data: "back" }, { text: "Đáy", data: "bottom" }] }];
     if (m.variants && m.variants.length) groupsDef.push({ label: "QUY CÁCH", items: m.variants.map(function (v, i) { return { text: v.label || BOX_LABELS[v.boxType] || v.boxType, data: String(i), on: i === 0 }; }) });
+    groupsDef.push({ label: "CẠNH", items: [{ text: "Mềm", data: "soft", on: true }, { text: "Sắc nét", data: "sharp" }] });
     groupsDef.push({ label: "ÁNH SÁNG", items: [{ text: "Studio dịu", data: "studio", on: true }, { text: "Đèn ấm nổi khối", data: "warm" }] });
     el.innerHTML = '<div class="vstage td-stage" id="td-stage"><div class="td-msg" id="td-msg">Đang tải khối 3D…</div></div><div class="vhint">KÉO ĐỂ XOAY · CUỘN / CHỤM ĐỂ ZOOM</div>' +
       (folds ? '<div class="td-unfold" id="td-unfold"><span class="td-ul">Đóng thành phẩm (0%)</span><input type="range" id="td-slider" min="0" max="100" step="1" value="0" aria-label="Mở khổ trải phẳng"><span class="td-ul">Khổ trải phẳng (100%)</span></div>' : "") +
       '<div class="td-size" id="td-size"><span class="td-ul">KÍCH THƯỚC (cm)</span>' + DIMS.map(function (d) { return '<label class="td-dim"><span>' + d[0] + '</span><input type="number" min="1" max="200" step="0.5" inputmode="decimal" data-i="' + d[1] + '" aria-label="' + d[0] + ' (cm)"></label>'; }).join("") +
+      (isBox ? '<label class="td-dim"><span>Bìa (gsm)</span><input type="number" min="100" max="3000" step="50" inputmode="numeric" data-g="1" aria-label="Định lượng bìa (gsm)"></label><span class="td-ul" id="td-th"></span>' : "") +
       '<button type="button" class="vbtn" id="td-szreset">Về mặc định</button><span class="td-ul td-sheet" id="td-sheet"></span></div>' +
+      (!isBox ? '<div class="td-size td-handle"><span class="td-ul">QUAI</span><label class="td-dim"><span>Màu</span><input type="color" id="td-hcol" aria-label="Màu quai"></label>' +
+        '<div class="vgroup" id="td-hmat"><button type="button" class="vbtn is-on" data-v="plain">Trơn</button><button type="button" class="vbtn" data-v="cotton">Vân cotton</button><button type="button" class="vbtn" data-v="braid">Dây bện</button><button type="button" class="vbtn" data-v="upload">Tải ảnh…</button></div>' +
+        '<input type="file" id="td-hfile" accept="image/*" hidden><button type="button" class="vbtn" id="td-hreset">Về mặc định</button></div>' : "") +
       bar(groupsDef);
     var stage = $("#td-stage", el), msg = $("#td-msg", el);
 
@@ -723,7 +729,7 @@
           var sc2 = 3 / Math.max(sz[0], sz[1], sz[2]), w = sz[0] * sc2, h = sz[1] * sc2, d = sz[2] * sc2;
           floor.position.y = floorBase = -h / 2 - 0.002;
           var paper = new THREE.Color(model.color || "#dddddd");
-          var mat = function (t) { return new THREE.MeshStandardMaterial({ map: t || null, color: t ? 0xffffff : paper, roughness: 0.62, metalness: 0.02, side: THREE.DoubleSide }); };
+          var mat = function (t) { return softMat(new THREE.MeshStandardMaterial({ map: t || null, color: t ? 0xffffff : paper, roughness: 0.62, metalness: 0.02, side: THREE.DoubleSide }), 0.05); };
           var g = new THREE.Group(), api = null;
           if (model.shape === "bag") buildBag(g, mat, T, w, h, d, model); else if (fold) { g.position.y = -h / 2; api = buildFold(g, model, T, sc2); } else buildBox(g, mat, T, w, h, d);
           g.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
@@ -731,7 +737,11 @@
           return cur;
         };
         var vi = 0, custom = {};
-        function curModel() { var b = m.variants && m.variants.length ? Object.assign({}, m, m.variants[vi]) : m; return custom[vi] ? Object.assign({}, b, { size: custom[vi] }) : b; }
+        function curModel() {
+          var o = Object.assign({}, m.variants && m.variants.length ? Object.assign({}, m, m.variants[vi]) : m, custom[vi] || {});
+          if (!isBox) { if (hand.color) o.handleColor = hand.color; else if (hand.tex && hand.upload) o.handleColor = "#ffffff"; o.handleTex = hand.tex; }
+          return o;
+        }
         buildModel(curModel());
         msg.remove();
         function resize() { var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
@@ -760,28 +770,101 @@
         if (slider) { slider.addEventListener("input", function () { stopAuto(); setSlider(+slider.value); }); setSlider(0); }
         var vgroups = el.querySelectorAll(".vbar .vgroup");
         if (m.variants && m.variants.length) vgroups[2].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); vi = +b.dataset.v; buildModel(curModel()); if (slider) setSlider(0); fillSize(); });
-        el.querySelectorAll(".vgroup")[1].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (b) flyTo(VIEW[b.dataset.v][0], VIEW[b.dataset.v][1], home.length()); });
+        el.querySelectorAll(".vbar .vgroup")[1].addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (b) flyTo(VIEW[b.dataset.v][0], VIEW[b.dataset.v][1], home.length()); });
         stage.addEventListener("pointerdown", function () { cancelAnimationFrame(fly); });
         $(".vbar .vgroup:last-child", el).addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); setLight(b.dataset.v); });
+
+        var eg = el.querySelectorAll(".vbar .vgroup"); eg = eg[eg.length - 2];
+        eg.addEventListener("click", function (e) { var b = e.target.closest(".vbtn"); if (!b) return; setOn(this, b); SOFT.value = b.dataset.v === "soft" ? 1 : 0; });
 
         /* ----- Kích thước tùy chỉnh (cm): dựng lại mô hình, giữ nguyên vị trí thanh trượt ----- */
         var szIn = [].slice.call(el.querySelectorAll("#td-size input")), sheetEl = $("#td-sheet", el), SINGLE = { "folding-eflute": 1, "tuck-end": 1, "magnetic-flip": 1, "crash-lock-bottom": 1, "double-door-rigid": 1 }, tmr = 0;
         function fillSize() {
-          var sz = curModel().size || [20, 20, 10];
-          szIn.forEach(function (i) { if (document.activeElement !== i) i.value = +(+sz[+i.dataset.i]).toFixed(2); i.classList.remove("is-bad"); });
+          var cm0 = curModel(), sz = cm0.size || [20, 20, 10], gs = cm0.gsm || 1200;
+          szIn.forEach(function (i) { if (document.activeElement !== i) i.value = i.dataset.g ? gs : +(+sz[+i.dataset.i]).toFixed(2); i.classList.remove("is-bad"); });
+          if (isBox) $("#td-th", el).textContent = "≈ " + (gs / 600).toFixed(1) + " mm";
           var sh = cur && cur.api && cur.api.sheet;
           sheetEl.textContent = !folds ? "" : sh && SINGLE[curModel().boxType] ? "Khổ trải ≈ " + sh[0].toFixed(1) + " × " + sh[1].toFixed(1) + " cm" : "Gồm nhiều phần rời";
         }
         function applySize() {
-          var sz = (curModel().size || [20, 20, 10]).slice(), ok = true;
-          szIn.forEach(function (i) { var v = parseFloat(i.value); if (isFinite(v) && v >= 1 && v <= 200) { sz[+i.dataset.i] = v; i.classList.remove("is-bad"); } else { ok = false; i.classList.add("is-bad"); } });
+          var sz = (curModel().size || [20, 20, 10]).slice(), gs = curModel().gsm || 1200, ok = true;
+          szIn.forEach(function (i) {
+            var v = parseFloat(i.value), g = !!i.dataset.g, good = isFinite(v) && (g ? v >= 100 && v <= 3000 : v >= 1 && v <= 200);
+            if (good) { if (g) gs = v; else sz[+i.dataset.i] = v; i.classList.remove("is-bad"); } else { ok = false; i.classList.add("is-bad"); }
+          });
           if (!ok) return;
-          custom[vi] = sz; buildModel(curModel()); if (slider) setSlider(+slider.value); fillSize();
+          custom[vi] = isBox ? { size: sz, gsm: gs } : { size: sz }; buildModel(curModel()); if (slider) setSlider(+slider.value); fillSize();
         }
         szIn.forEach(function (i) { i.addEventListener("input", function () { clearTimeout(tmr); tmr = setTimeout(applySize, 200); }); i.addEventListener("blur", function () { clearTimeout(tmr); applySize(); fillSize(); }); });
         $("#td-szreset", el).onclick = function () { delete custom[vi]; buildModel(curModel()); if (slider) setSlider(+slider.value); fillSize(); };
         fillSize();
+
+        /* ----- Quai túi: chọn màu, vân cotton / dây bện hoặc tải ảnh texture (chỉ giữ trong phiên xem) ----- */
+        if (!isBox) {
+          var hcol = $("#td-hcol", el), hfile = $("#td-hfile", el), hmat = $("#td-hmat", el), dflt = (m.handleColor && /^#[0-9a-f]{6}$/i.test(m.handleColor)) ? m.handleColor : "#2E4A27";
+          hcol.value = dflt;
+          hcol.addEventListener("input", function () { hand.color = hcol.value; buildModel(curModel()); });
+          hmat.addEventListener("click", function (e) {
+            var b = e.target.closest(".vbtn"); if (!b) return;
+            if (b.dataset.v === "upload") { hfile.click(); return; }
+            setOn(this, b); hand.tex = b.dataset.v === "plain" ? null : makeHandleTex(b.dataset.v); hand.upload = false; buildModel(curModel());
+          });
+          hfile.addEventListener("change", function () {
+            var f = hfile.files && hfile.files[0]; if (!f) return;
+            var url = URL.createObjectURL(f), img = new Image();
+            img.onload = function () { if (dead) return; hand.tex = new THREE.Texture(img); hand.tex.encoding = THREE.sRGBEncoding; hand.tex.needsUpdate = true; hand.upload = true; setOn(hmat, hmat.querySelector('[data-v="upload"]')); buildModel(curModel()); };
+            img.onerror = function () { URL.revokeObjectURL(url); }; img.src = url; hfile.value = "";
+          });
+          $("#td-hreset", el).onclick = function () { hand.color = null; hand.tex = null; hand.upload = false; hcol.value = dflt; setOn(hmat, hmat.querySelector('[data-v="plain"]')); buildModel(curModel()); };
+        }
       });
+    }
+
+
+    /* ----- Làm mềm cạnh: tối nhẹ và mờ dần về phía mép tấm để cạnh giấy bớt sắc, như bo góc ----- */
+    function softMat(mt, r) {
+      mt.onBeforeCompile = function (sh) {
+        sh.uniforms.uSoft = SOFT; sh.uniforms.uR = { value: r };
+        sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aSize;\nvarying vec2 vRU;\nvarying vec2 vSz;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvRU = uv; vSz = aSize;");
+        sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vRU;\nvarying vec2 vSz;\nuniform float uSoft;\nuniform float uR;")
+          .replace("#include <color_fragment>", "#include <color_fragment>\n{ vec2 q = min(vRU, 1.0 - vRU) * vSz; float e = min(q.x, q.y); diffuseColor.rgb *= mix(1.0 - 0.30 * uSoft, 1.0, smoothstep(0.0, uR, e)); diffuseColor.rgb += 0.09 * uSoft * (1.0 - smoothstep(0.0, uR * 0.3, e)); }");
+      };
+      mt.customProgramCacheKey = function () { return "soft"; };
+      return mt;
+    }
+    function sized(geo, a, b) { var n = geo.attributes.position.count, arr = new Float32Array(n * 2); for (var i = 0; i < n; i++) { arr[i * 2] = a; arr[i * 2 + 1] = b; } geo.setAttribute("aSize", new THREE.BufferAttribute(arr, 2)); return geo; }
+    function sizedBox(geo, W, H, D) {
+      var dims = [[D, H], [D, H], [W, D], [W, D], [W, H], [W, H]], arr = new Float32Array(geo.attributes.position.count * 2);
+      for (var i = 0; i < arr.length / 2; i++) { var d = dims[Math.floor(i / 4)]; arr[i * 2] = d[0]; arr[i * 2 + 1] = d[1]; }
+      geo.setAttribute("aSize", new THREE.BufferAttribute(arr, 2)); return geo;
+    }
+    /* ----- Texture quai: vân cotton / dây bện vẽ bằng canvas, hoặc ảnh người dùng tải lên ----- */
+    function makeHandleTex(kind) {
+      var c = document.createElement("canvas"); c.width = c.height = 128; var x = c.getContext("2d"), i;
+      x.fillStyle = "#e9e9e9"; x.fillRect(0, 0, 128, 128);
+      if (kind === "cotton") {
+        for (i = 0; i < 128; i += 3) { x.fillStyle = "rgba(0,0,0,.08)"; x.fillRect(i, 0, 1, 128); x.fillRect(0, i, 128, 1); }
+        for (i = 0; i < 2600; i++) { x.fillStyle = "rgba(0,0,0," + (Math.random() * 0.16).toFixed(3) + ")"; x.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 2, 1); }
+        for (i = 0; i < 900; i++) { x.fillStyle = "rgba(255,255,255," + (Math.random() * 0.4).toFixed(3) + ")"; x.fillRect(Math.random() * 128, Math.random() * 128, 1, 1 + Math.random() * 2); }
+      } else {
+        for (i = -128; i < 256; i += 16) {
+          [[0, "rgba(0,0,0,.30)", 5], [3, "rgba(255,255,255,.35)", 2]].forEach(function (l) { x.strokeStyle = l[1]; x.lineWidth = l[2]; x.beginPath(); x.moveTo(i + l[0], 0); x.lineTo(i + l[0] + 64, 128); x.stroke(); });
+        }
+      }
+      var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+    }
+    function handleTexture(model, rx, ry) {
+      if (!model.handleTex) return null;
+      var t = model.handleTex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; t.needsUpdate = true; return t;
+    }
+    // Đường cong quai mềm: rũ thấp, ngả ra ngoài mặt túi và hơi lệch, không dựng thành vòng cung cứng
+    function handlePts(sg, z0, a, y0, H) {
+      var pts = [], N = 16, rise = H * 0.30, lean = 0.34;
+      for (var i = 0; i <= N; i++) {
+        var t = i / N, sn = Math.sin(Math.PI * t);
+        pts.push(new THREE.Vector3(-a + 2 * a * t + 0.05 * Math.sin(2 * Math.PI * t), y0 + rise * Math.pow(sn, 0.75), z0 + sg * (lean * Math.pow(sn, 1.1) + 0.03 * Math.sin(3 * Math.PI * t))));
+      }
+      return pts;
     }
 
     var ease = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
@@ -791,25 +874,40 @@
        Thanh trượt u (0..1) quay từng bản lề trong "cửa sổ" riêng của nó nên các mặt mở lần lượt, không xuyên nhau. ===== */
     function buildFold(root, model, T, s) {
       var sz = model.size, W = sz[0] * s, H = sz[1] * s, D = sz[2] * s, type = model.boxType, PI = Math.PI, P2 = PI / 2;
-      var thCm = { "folding-eflute": 0.15, "rigid-two-piece": 0.2, "magnetic-flip": 0.2, "sleeve-tray": 0.12, "nested-set": 0.2, "tuck-end": 0.05, "crash-lock-bottom": 0.08, "double-door-rigid": 0.2 }[type] || 0.1;
+      var gsm = model.gsm || 1200, thCm = gsm / 6000; // bìa carton 1200gsm ≈ 2 mm (tỉ trọng ≈ 0.6 g/cm³)
       var th = Math.max(0.012, thCm * s), V = THREE.Vector3, AX = new V(1, 0, 0), AZ = new V(0, 0, 1);
       var edgeC = model.edge || ({ "folding-eflute": "#B8946A", "tuck-end": "#E8E2D2" }[type] || "#8d8a80");
       var rotMap = { back: PI, right: P2, left: -P2 };
       var lin = function (hex) { return new THREE.Color(hex).convertSRGBToLinear(); }; // renderer xuất sRGB nên đổi màu hex sang tuyến tính cho đúng tông
-      var mInner = new THREE.MeshStandardMaterial({ color: lin(model.inner || "#EDE5D2"), roughness: 0.85 });
+      var SR = Math.max(0.07, th * 2.4), mInner = softMat(new THREE.MeshStandardMaterial({ color: lin(model.inner || "#EDE5D2"), roughness: 0.85 }), SR);
+      var cc = document.createElement("canvas"); cc.width = 4; cc.height = 64; var cx = cc.getContext("2d"), cg = cx.createLinearGradient(0, 0, 0, 64);
+      cg.addColorStop(0, "rgba(0,0,0,0)"); cg.addColorStop(0.38, "rgba(0,0,0,.10)"); cg.addColorStop(0.5, "rgba(0,0,0,.62)"); cg.addColorStop(0.62, "rgba(255,255,255,.16)"); cg.addColorStop(1, "rgba(255,255,255,0)");
+      cx.fillStyle = cg; cx.fillRect(0, 0, 4, 64);
+      var creaseTex = new THREE.CanvasTexture(cc); creaseTex.encoding = THREE.sRGBEncoding;
       var mEdge = new THREE.MeshStandardMaterial({ color: lin(edgeC), roughness: 0.9 });
       var mAccent = new THREE.MeshStandardMaterial({ color: lin("#89B068"), roughness: 0.55 });
       var hs = [];
       function outerMat(name, tag, rot) {
         if (tag === "accent") return mAccent;
         var key = name === "left" || name === "right" ? "side" : name === "lid" ? "top" : name, t = T[key];
-        if (t) { var c = t.clone(); c.center.set(0.5, 0.5); c.rotation = rot !== undefined ? rot : (rotMap[name] || 0); c.needsUpdate = true; return new THREE.MeshStandardMaterial({ map: c, roughness: 0.62, metalness: 0.02 }); }
-        return new THREE.MeshStandardMaterial({ color: lin(model.color || "#dddddd"), roughness: 0.6, metalness: 0.02 });
+        if (t) { var c = t.clone(); c.center.set(0.5, 0.5); c.rotation = rot !== undefined ? rot : (rotMap[name] || 0); c.needsUpdate = true; return softMat(new THREE.MeshStandardMaterial({ map: c, roughness: 0.62, metalness: 0.02 }), SR); }
+        return softMat(new THREE.MeshStandardMaterial({ color: lin(model.color || "#dddddd"), roughness: 0.6, metalness: 0.02 }), SR);
       }
       // Quy ước: mặt in (ngoài) là mặt -y của tấm; tấm nằm dưới mặt phẳng bản lề (khổ trải), gập lên thành hộp
       function panel(g, w, d, cx, cz, name, tag, rot) {
-        var mesh = new THREE.Mesh(new THREE.BoxGeometry(w, th, d), [mEdge, mEdge, mInner, outerMat(name, tag, rot), mEdge, mEdge]);
-        mesh.position.set(cx, -th / 2, cz); g.add(mesh); return mesh;
+        var mesh = new THREE.Mesh(sized(new THREE.BoxGeometry(w, th, d), w, d), [mEdge, mEdge, mInner, outerMat(name, tag, rot), mEdge, mEdge]);
+        mesh.position.set(cx, -th / 2, cz); g.add(mesh);
+        if (g.userData.axis && g.userData.fold && !g.userData.cm) addCrease(g, g.userData.axis === AX ? w : d);
+        return mesh;
+      }
+      // Vệt nếp gấp dọc đường cấn (cả mặt trong lẫn mặt ngoài), hiện rõ khi khổ trải phẳng và mờ dần khi gập
+      function addCrease(g, len) {
+        var cw = Math.max(th * 4.5, 0.09), isX = g.userData.axis === AX;
+        var cm = new THREE.MeshBasicMaterial({ map: creaseTex, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        [0.004, -th - 0.004].forEach(function (y) {
+          var mm = new THREE.Mesh(new THREE.PlaneGeometry(len, cw), cm); mm.rotation.order = "YXZ"; mm.rotation.set(-P2, isX ? 0 : P2, 0); mm.position.y = y; g.add(mm);
+        });
+        g.userData.cm = cm;
       }
       function hinge(parent, x, z, axis, fold, a, b) {
         var g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g); g.userData = { axis: axis, fold: fold, a: a, b: b }; hs.push(g); return g;
@@ -881,7 +979,13 @@
         var dr = hinge(t5.r, H, 0, AZ, P2, 0, 0.22); panel(dr, Wd, D, Wd / 2, 0, "doorR");
       }
 
-      function applyHinges(u) { hs.forEach(function (g) { var d = g.userData; g.quaternion.setFromAxisAngle(d.axis, d.fold * (1 - seg(u, d.a, d.b))); }); }
+      function applyHinges(u) {
+        hs.forEach(function (g) {
+          var d = g.userData, ang = d.fold * (1 - seg(u, d.a, d.b));
+          g.quaternion.setFromAxisAngle(d.axis, ang);
+          if (d.cm) d.cm.opacity = 0.95 * Math.pow(Math.max(0, 1 - Math.abs(ang) / (P2 * 0.85)), 1.3);
+        });
+      }
       // Đo khổ trải để căn giữa, thu vừa khung và chọn trục lật mặt in lên trên
       applyHinges(1); motion(1); root.updateMatrixWorld(true);
       var bb = new THREE.Box3().setFromObject(rig), c = bb.getCenter(new V()), bs = bb.getSize(new V());
@@ -924,15 +1028,13 @@
     // Quai ruy băng: dải dẹt rộng 2 cm (đúng tỉ lệ), luồn qua 2 khe ngang trên miệng túi, uốn mượt bằng CatmullRomCurve3
     function buildRibbon(g, W, H, D, model) {
       var s = W / model.size[0], rw = 2 * s, a = W * 0.22, y0 = H / 2 - H * 0.07, V = THREE.Vector3, col = new THREE.Color(model.handleColor || "#2E4A27").convertSRGBToLinear();
-      var rm = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.42, metalness: 0, side: THREE.DoubleSide });
+      var rm = new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.55, metalness: 0, side: THREE.DoubleSide }), rmap = handleTexture(model, 2, 10);
+      if (rmap) rm.map = rmap;
       if ("sheen" in rm) { rm.sheen = 1; rm.sheenRoughness = 0.35; rm.sheenColor = col.clone().lerp(new THREE.Color(0xffffff), 0.55); } // ánh satin nếu hỗ trợ
       var slitM = new THREE.MeshBasicMaterial({ color: 0x0c0e0b });
       [1, -1].forEach(function (sg) {
         var z = sg * D / 2, tail = H * 0.08;
-        var curve = new THREE.CatmullRomCurve3([
-          new V(-a, y0 - tail, z - sg * 0.1), new V(-a, y0, z), new V(-a * 0.92, y0 + H * 0.2, z + sg * 0.09), new V(-a * 0.5, y0 + H * 0.38, z + sg * 0.17),
-          new V(0, y0 + H * 0.43, z + sg * 0.19), new V(a * 0.5, y0 + H * 0.38, z + sg * 0.17), new V(a * 0.92, y0 + H * 0.2, z + sg * 0.09),
-          new V(a, y0, z), new V(a, y0 - tail, z - sg * 0.1)], false, "catmullrom", 0.5);
+        var arc = handlePts(sg, z, a, y0, H), curve = new THREE.CatmullRomCurve3([new V(-a, y0 - tail, z - sg * 0.1)].concat(arc, [new V(a, y0 - tail, z - sg * 0.1)]), false, "centripetal");
         g.add(new THREE.Mesh(ribbonGeo(curve, rw, 72), rm));
         [-a, a].forEach(function (x) {
           var sl = new THREE.Mesh(new THREE.PlaneGeometry(rw * 1.25, Math.max(0.012, 0.25 * s)), slitM);
@@ -954,26 +1056,27 @@
     }
     function buildBox(g, mat, T, W, H, D) {
       var side = mat(T.side), mats = [side, side, mat(T.top), mat(T.bottom), mat(T.front), mat(T.back)];
-      g.add(new THREE.Mesh(new THREE.BoxGeometry(W, H, D), mats));
+      g.add(new THREE.Mesh(sizedBox(new THREE.BoxGeometry(W, H, D), W, H, D), mats));
     }
     function buildBag(g, mat, T, W, H, D, model) {
-      var front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat(T.front)); front.position.z = D / 2; g.add(front);
-      var back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat(T.back || T.front)); back.position.z = -D / 2; back.rotation.y = Math.PI; g.add(back);
+      var front = new THREE.Mesh(sized(new THREE.PlaneGeometry(W, H), W, H), mat(T.front)); front.position.z = D / 2; g.add(front);
+      var back = new THREE.Mesh(sized(new THREE.PlaneGeometry(W, H), W, H), mat(T.back || T.front)); back.position.z = -D / 2; back.rotation.y = Math.PI; g.add(back);
       [-1, 1].forEach(function (sg) {
-        var geo = new THREE.PlaneGeometry(D, H, 2, 1), pos = geo.attributes.position;
+        var geo = sized(new THREE.PlaneGeometry(D, H, 2, 1), D, H), pos = geo.attributes.position;
         for (var i = 0; i < pos.count; i++) if (Math.abs(pos.getX(i)) < 1e-6) pos.setZ(i, -D * 0.16); // nếp gấp hông túi
         geo.computeVertexNormals();
         var mt = mat(T.side); mt.flatShading = true;
         var s = new THREE.Mesh(geo, mt); s.position.x = sg * W / 2; s.rotation.y = sg * Math.PI / 2; g.add(s);
       });
-      var bottom = new THREE.Mesh(new THREE.PlaneGeometry(W, D), mat(T.bottom || foldedBottom(W, D, model.color))); bottom.rotation.x = Math.PI / 2; bottom.position.y = -H / 2 + 0.003; g.add(bottom);
+      var bottom = new THREE.Mesh(sized(new THREE.PlaneGeometry(W, D), W, D), mat(T.bottom || foldedBottom(W, D, model.color))); bottom.rotation.x = Math.PI / 2; bottom.position.y = -H / 2 + 0.003; g.add(bottom);
       if (model.handleType === "ribbon") { buildRibbon(g, W, H, D, model); return; }
-      var hm = new THREE.MeshStandardMaterial({ color: model.handleColor || "#2E4A27", roughness: 0.8 });
+      var hm = new THREE.MeshStandardMaterial({ color: model.handleColor || "#2E4A27", roughness: 0.96, metalness: 0 }), hmap = handleTexture(model, 22, 2);
+      if (hmap) hm.map = hmap;
       [1, -1].forEach(function (sg) {
         var z = sg * (D / 2 - 0.03), y0 = H / 2 - H * 0.05, a = W * 0.22;
-        var curve = new THREE.CubicBezierCurve3(new THREE.Vector3(-a, y0, z), new THREE.Vector3(-a * 0.9, y0 + H * 0.5, z + sg * 0.15), new THREE.Vector3(a * 0.9, y0 + H * 0.5, z + sg * 0.15), new THREE.Vector3(a, y0, z));
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.028, 8, false), hm));
-        [-a, a].forEach(function (x) { var k = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), hm); k.position.set(x, y0, z + sg * 0.01); g.add(k); });
+        var curve = new THREE.CatmullRomCurve3(handlePts(sg, z, a, y0, H), false, "centripetal");
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.03, 10, false), hm));
+        [-a, a].forEach(function (x) { var k = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 8), hm); k.position.set(x, y0, z + sg * 0.01); g.add(k); });
       });
     }
 
