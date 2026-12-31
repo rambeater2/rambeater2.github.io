@@ -510,7 +510,7 @@
 
   function pfViewer(el, p, data) {
     var pages = data.pages, ratio = data.ratio, N = pages.length, mq = window.matchMedia("(max-width: 720px)");
-    var single = mq.matches, zoom = 1, pf = null, host = null, dead = false, soundOn = true, auto = 0, ac = null, thumbsOn = false, startAt = 0, pw = 0;
+    var single = mq.matches, zoom = 1, pf = null, host = null, fx = null, dead = false, soundOn = true, auto = 0, ac = null, thumbsOn = false, startAt = 0, pw = 0;
     el.innerHTML = '<div class="vstage fb-stage" id="fb-stage"><div class="fb-frame" id="fb-frame"><div class="fb-shift" id="fb-shift"></div></div></div><div class="fb-thumbs" id="fb-thumbs" hidden></div>' +
       '<div class="vhint">KÉO GÓC TRANG ĐỂ LẬT</div>' +
       bar([{ items: [{ id: "fb-prev", text: "← Trước" }, { id: "fb-num", text: "" }, { id: "fb-next", text: "Sau →" }] },
@@ -525,7 +525,16 @@
       num.textContent = t + " / " + pad2(N);
       var end = i >= N - 1 || (!single && i > 0 && i + 1 >= N - 1);
       $("#fb-prev", el).disabled = i === 0; $("#fb-next", el).disabled = end;
+      depth(i);
       [].forEach.call(thumbs.children, function (b, k) { b.classList.toggle("is-on", k === i || (!single && i > 0 && i < N - 1 && k === i + 1)); });
+    }
+    // Chiều sâu cho sách: cong về gáy + nếp gáy khi mở 2 trang, chồng trang dày mỏng theo số trang đã lật, bóng đổ xuống nền
+    function depth(i) {
+      if (!fx) return;
+      var spread = !single && i > 0 && i + 1 <= N - 1, gone = i, left = i === 0 ? 0 : (spread ? i : i), right = N - 1 - i - (spread ? 1 : 0), mx = Math.min(16, Math.max(4, pw * 0.035));
+      fx.classList.toggle("spread", spread); fx.classList.toggle("single", single);
+      var l = fx.querySelector(".fb-stack.l"), r = fx.querySelector(".fb-stack.r");
+      l.style.width = (left > 0 ? 1.5 + mx * left / N : 0) + "px"; r.style.width = (right > 0 ? 1.5 + mx * right / N : 0) + "px";
     }
     // Bìa và bìa sau nằm một mình nên dịch sách cho cân giữa khung
     function shift(next) {
@@ -553,6 +562,7 @@
     function build() {
       if (pf) { startAt = idx(); try { pf.destroy(); } catch (e) {} pf = null; }
       shiftEl.innerHTML = ""; host = document.createElement("div"); host.className = "fb-host"; shiftEl.appendChild(host);
+      fx = document.createElement("div"); fx.className = "fb-fx"; fx.innerHTML = '<i class="fb-floor"></i><i class="fb-stack l"></i><i class="fb-stack r"></i><i class="fb-curve l"></i><i class="fb-curve r"></i><i class="fb-crease"></i>'; shiftEl.appendChild(fx);
       size();
       var els = pages.map(function (g) {
         var d = document.createElement("div"); d.className = "pf-page";
@@ -568,6 +578,7 @@
       soft(); pf.on("changeOrientation", soft);
       pf.on("flip", function () { label(); shift(); });
       pf.on("changeState", function (e) {
+        if (fx) fx.classList.toggle("flipping", e.data === "flipping" || e.data === "user_fold" || e.data === "fold_corner");
         if (e.data === "flipping") { whoosh(); shift(single ? false : idx() === 0 || idx() >= N - 1); }
         else if (e.data === "read") { shift(); label(); }
       });
@@ -1084,11 +1095,11 @@
         var zf = sg * D / 2, y0 = H / 2 - H * 0.07, a = W * 0.22;
         var arc = handlePts(sg, zf, a, y0, H), tail = 0.12;
         var curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-a, y0 - 0.02, zf - sg * tail)].concat(arc, [new THREE.Vector3(a, y0 - 0.02, zf - sg * tail)]), false, "centripetal");
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 90, 0.026, 10, false), hm));
+        g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 90, 0.019, 10, false), hm));
         [-a, a].forEach(function (x) {
-          var hole = new THREE.Mesh(new THREE.CircleGeometry(0.046, 24), holeM); hole.position.set(x, y0, zf + sg * 0.004);
-          var flange = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.095, 28), metal); flange.position.set(x, y0, zf + sg * 0.006);
-          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.015, 10, 28), metal); ring.position.set(x, y0, zf + sg * 0.008);
+          var hole = new THREE.Mesh(new THREE.CircleGeometry(0.027, 24), holeM); hole.position.set(x, y0, zf + sg * 0.004);
+          var flange = new THREE.Mesh(new THREE.RingGeometry(0.029, 0.056, 28), metal); flange.position.set(x, y0, zf + sg * 0.006);
+          var ring = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.009, 10, 28), metal); ring.position.set(x, y0, zf + sg * 0.008);
           if (sg < 0) { hole.rotation.y = flange.rotation.y = Math.PI; }
           g.add(hole, flange, ring);
         });
